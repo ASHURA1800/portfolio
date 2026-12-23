@@ -1,21 +1,12 @@
 /* ==================================================================== */
-/* ADMIN THEME — "Aurora Graphite / Console"                             */
-/* Extends the public design system (app/globals.css) rather than        */
-/* replacing it. Every color, radius, shadow, blur, and type token below */
-/* reuses the public @theme values via var(--color-*) etc. This file     */
-/* only adds what the public site genuinely doesn't need: density-tuned  */
-/* spacing for data-heavy CRUD screens, a z-index scale, layout          */
-/* dimensions (sidebar/topbar), table/list utilities, and status/badge   */
-/* utilities for record states. No components are defined here.          */
-/*                                                                        */
-/* Import once, from app/admin/layout.tsx:                               */
-/*   import './admin-theme.css';                                        */
-/* Never re-import per-route — this stylesheet is global to /admin.      */
+/* ADMIN THEME — "Pokémon Console"                                      */
+/* Uses the Pokémon color palette from pokemon-theme.css for a cohesive */
+/* visual experience across the entire portfolio.                       */
 /* ==================================================================== */
 
-/* Reset native OS-level search-field decorations (WebKit renders its own
-   magnifying-glass affordance and cancel button for type="search") so they
-   don't paint underneath the custom icon + clear button in SearchInput. */
+@import "../pokemon-theme.css";
+
+/* Reset native OS-level search-field decorations */
 input[type='search']::-webkit-search-decoration,
 input[type='search']::-webkit-search-cancel-button,
 input[type='search']::-webkit-search-results-button,
@@ -28,28 +19,17 @@ input[type='search'] {
   appearance: none;
 }
 
-@import "../globals.css";
-
 @theme {
   /* -------------------------------------------------------------- */
   /* LAYOUT DIMENSIONS                                                */
-  /* Concrete pixel/rem values for chrome that public pages don't     */
-  /* have (sidebar, topbar, dense toolbars). Fluid tokens don't apply */
-  /* here — admin chrome is fixed, not responsive-fluid, by design.   */
   /* -------------------------------------------------------------- */
-  --admin-sidebar-w: 15rem;        /* 240px — matches existing w-60 */
+  --admin-sidebar-w: 15rem;
   --admin-sidebar-w-collapsed: 4.5rem;
-  --admin-topbar-h: 3.75rem;       /* mobile drawer trigger bar */
+  --admin-topbar-h: 3.75rem;
   --admin-content-max-w: 72rem;
 
   /* -------------------------------------------------------------- */
-  /* SAFE-AREA INSETS                                                  */
-  /* Zero on most devices; non-zero on notched/rounded-corner phones  */
-  /* and tablets in landscape (iPhone notch/Dynamic Island, Android   */
-  /* gesture nav). Falls back to 0px on browsers without env()        */
-  /* support via the second argument. Requires viewport-fit: cover on */
-  /* the <meta name="viewport"> tag (set in app/layout.tsx) — without */
-  /* it these env() calls always resolve to 0 regardless of device.   */
+  /* SAFE-AREA INSETS                                               */
   /* -------------------------------------------------------------- */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
@@ -57,41 +37,31 @@ input[type='search'] {
   --safe-left: env(safe-area-inset-left, 0px);
 
   /* -------------------------------------------------------------- */
-  /* DENSITY-TUNED SPACING                                            */
-  /* Public --space-* tokens are built for editorial section rhythm   */
-  /* (5.5–10rem). Admin is a working surface: tables, forms, toolbars */
-  /* stacked densely. These are tighter, non-fluid (data screens      */
-  /* shouldn't reflow scale the way marketing sections do).           */
+  /* DENSITY-TUNED SPACING                                          */
   /* -------------------------------------------------------------- */
-  --admin-space-page: 2rem;         /* outer page padding, desktop */
-  --admin-space-page-sm: 1.25rem;   /* outer page padding, mobile */
-  --admin-space-section: 2rem;      /* gap between major page blocks */
-  --admin-space-toolbar: 1rem;      /* gap in header/toolbar rows */
-  --admin-space-card: 1.25rem;      /* internal card/list-item padding */
-  --admin-space-card-sm: 0.875rem;  /* compact card padding (dense lists) */
-  --admin-space-field-gap: 1rem;    /* gap between form fields */
-  --admin-space-inline: 0.5rem;     /* gap between inline controls/icons */
+  --admin-space-page: 2rem;
+  --admin-space-page-sm: 1.25rem;
+  --admin-space-section: 2rem;
+  --admin-space-toolbar: 1rem;
+  --admin-space-card: 1.25rem;
+  --admin-space-card-sm: 0.875rem;
+  --admin-space-field-gap: 1rem;
+  --admin-space-inline: 0.5rem;
 
   /* -------------------------------------------------------------- */
-  /* Z-INDEX SCALE                                                    */
-  /* Public site has none (confirmed — only ad-hoc -1/100). Admin     */
-  /* needs a real stack: sidebar, sticky toolbars, dropdowns, modals, */
-  /* toasts, and the confirm-dialog that replaces confirm().          */
+  /* Z-INDEX SCALE                                                  */
   /* -------------------------------------------------------------- */
   --z-admin-base: 0;
-  --z-admin-sticky: 10;        /* sticky table headers, toolbar */
-  --z-admin-sidebar: 20;       /* desktop sidebar / mobile drawer */
-  --z-admin-sidebar-overlay: 25; /* mobile drawer backdrop */
-  --z-admin-dropdown: 30;      /* menus, comboboxes, popovers */
+  --z-admin-sticky: 10;
+  --z-admin-sidebar: 20;
+  --z-admin-sidebar-overlay: 25;
+  --z-admin-dropdown: 30;
   --z-admin-modal-backdrop: 40;
   --z-admin-modal: 41;
-  --z-admin-toast: 50;         /* save/delete success toasts */
+  --z-admin-toast: 50;
 
   /* -------------------------------------------------------------- */
-  /* ANIMATION TIMING                                                 */
-  /* Named durations/eases for Framer Motion variants defined later   */
-  /* (Phase 2.2+). Kept as CSS vars so both CSS transitions and JS    */
-  /* (via getComputedStyle, if ever needed) share one source.         */
+  /* ANIMATION TIMING                                               */
   /* -------------------------------------------------------------- */
   --admin-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --admin-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -99,39 +69,54 @@ input[type='search'] {
   --admin-duration-fast: 0.18s;
   --admin-duration-base: 0.25s;
   --admin-duration-slow: 0.4s;
-  --admin-duration-stagger: 0.045s; /* per-item delay in list stagger */
+  --admin-duration-stagger: 0.045s;
 
   /* -------------------------------------------------------------- */
-  /* TYPOGRAPHY — admin-specific sizes only                           */
-  /* Public --text-display/-h1/-h2/-h3 are marketing-scale (up to     */
-  /* 6.5rem) and unused here. Admin needs one page-title size and     */
-  /* reuses --text-sm/-xs/-body/-micro directly from the public       */
-  /* scale for everything else (labels, table cells, buttons).        */
+  /* TYPOGRAPHY                                                     */
   /* -------------------------------------------------------------- */
   --admin-text-page-title: clamp(1.375rem, 2.5vw, 1.75rem);
   --admin-text-section-title: 1.0625rem;
 
   /* -------------------------------------------------------------- */
-  /* STATUS COLORS FOR RECORD STATE                                   */
-  /* AUDIT: --color-neutral/-neutral-bg/-info/-info-bg are now owned  */
-  /* by app/globals.css @theme (single source of truth) — do not      */
-  /* redefine here, it previously produced conflicting values for the */
-  /* same tokens depending on load order. .admin-badge below consumes */
-  /* them directly from the public @theme via var(--color-*).         */
+  /* POKÉMON COLOR MAPPINGS FOR ADMIN                               */
   /* -------------------------------------------------------------- */
+  --admin-bg: #f0f4f8;
+  --admin-bg-elevated: #e2eef7;
+  --admin-surface: var(--card);
+  --admin-surface-hover: #f6f8fa;
+  --admin-ink: var(--ink);
+  --admin-muted: #6c7791;
+  --admin-faint: #9aa3b4;
+  --admin-border: rgba(43, 53, 96, 0.1);
+  --admin-border-hover: rgba(43, 53, 96, 0.2);
+  --admin-primary: var(--red);
+  --admin-primary-hover: var(--red-dark);
+  --admin-secondary: var(--blue);
+  --admin-success: #2fa36b;
+  --admin-success-bg: rgba(47, 163, 107, 0.12);
+  --admin-error: var(--red);
+  --admin-error-bg: rgba(227, 53, 13, 0.12);
+  --admin-warning: var(--gold);
+  --admin-warning-bg: rgba(255, 203, 5, 0.2);
+  --admin-info: var(--blue);
+  --admin-info-bg: rgba(61, 125, 202, 0.12);
+  --admin-neutral: #6c7791;
+  --admin-neutral-bg: rgba(108, 119, 145, 0.12);
+
+  /* Shadows */
+  --admin-shadow-sm: 0 2px 8px rgba(31, 45, 71, 0.06);
+  --admin-shadow-md: 0 8px 24px rgba(31, 45, 71, 0.08);
+  --admin-shadow-lg: 0 16px 48px rgba(31, 45, 71, 0.1);
+  --admin-shadow-glow: 0 0 0 1px rgba(227, 53, 13, 0.3), 0 8px 40px rgba(227, 53, 13, 0.15);
 }
 
 /* ====================================================================== */
 /* ADMIN SURFACE                                                           */
-/* The admin shell sits on the same --color-bg as the public site (same    */
-/* body::before ambient glow carries over via globals.css import above),  */
-/* but panels default to the flatter --color-surface rather than          */
-/* --color-card, since dense CRUD screens read better with less glow.     */
 /* ====================================================================== */
 .admin-shell {
   min-height: 100vh;
-  background: var(--color-bg);
-  color: var(--color-ink);
+  background: var(--admin-bg);
+  color: var(--admin-ink);
 }
 
 .admin-page {
@@ -140,15 +125,12 @@ input[type='search'] {
   padding: var(--admin-space-page-sm);
   padding-bottom: calc(var(--admin-space-page-sm) + var(--safe-bottom));
 }
-/* Tablet and up (>=768px): standard page padding. */
 @media (min-width: 768px) {
   .admin-page {
     padding: var(--admin-space-page);
     padding-bottom: calc(var(--admin-space-page) + var(--safe-bottom));
   }
 }
-/* Desktop-wide (>=1280px): a touch more breathing room now that the
-   sidebar is no longer auto-collapsed and there's real width to spend. */
 @media (min-width: 1280px) {
   .admin-page {
     padding-inline: calc(var(--admin-space-page) * 1.5);
@@ -164,37 +146,37 @@ input[type='search'] {
 }
 .admin-page-title {
   font-size: var(--admin-text-page-title);
-  font-weight: 600;
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--admin-ink);
+  font-family: "Poppins", sans-serif;
 }
 .admin-page-subtitle {
-  font-size: var(--text-sm);
-  color: var(--color-muted);
+  font-size: 0.875rem;
+  color: var(--admin-muted);
   margin-top: 0.25rem;
 }
 
 /* ====================================================================== */
 /* ADMIN CARD / LIST-ITEM VARIANTS                                         */
-/* Built on the public .card family so hover/shadow behavior matches the  */
-/* rest of the product exactly — only padding and default surface differ. */
 /* ====================================================================== */
 .admin-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 1.25rem;
   padding: var(--admin-space-card);
   transition: border-color var(--admin-duration-base) var(--admin-ease-out),
               box-shadow var(--admin-duration-base) var(--admin-ease-out);
 }
 .admin-card:hover {
-  border-color: var(--color-border-hover);
+  border-color: var(--admin-border-hover);
+  box-shadow: var(--admin-shadow-md);
 }
 
 .admin-list-item {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.875rem;
   padding: var(--admin-space-card-sm) var(--admin-space-card);
   display: flex;
   align-items: center;
@@ -204,26 +186,24 @@ input[type='search'] {
               transform var(--admin-duration-fast) var(--admin-ease-out);
 }
 .admin-list-item:hover {
-  background: var(--color-surface-hover);
-  border-color: var(--color-border-hover);
+  background: var(--admin-surface-hover);
+  border-color: var(--admin-border-hover);
 }
 
-/* Compact glass panel for sidebar / sticky toolbar chrome, distinct from   */
-/* public .glass-nav which is tuned for a full-bleed marketing navbar.      */
 .admin-glass-panel {
-  background: rgba(13, 15, 22, 0.85);
-  backdrop-filter: blur(var(--blur-md)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(140%);
-  border-color: var(--color-border);
+  background: rgba(255, 254, 247, 0.85);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-color: var(--admin-border);
 }
 
 /* ====================================================================== */
 /* STAT / DASHBOARD CARD                                                   */
 /* ====================================================================== */
 .admin-stat-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 1.25rem;
   padding: var(--admin-space-card);
   display: flex;
   flex-direction: column;
@@ -235,40 +215,42 @@ input[type='search'] {
   cursor: pointer;
 }
 .admin-stat-card[data-linked="true"]:hover {
-  border-color: rgba(124, 77, 255, 0.4);
-  box-shadow: var(--shadow-glow-accent);
+  border-color: rgba(227, 53, 13, 0.4);
+  box-shadow: var(--admin-shadow-glow);
 }
 .admin-stat-value {
   font-size: 1.875rem;
-  font-weight: 600;
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--admin-ink);
+  font-family: "Poppins", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .admin-stat-label {
-  font-size: var(--text-xs);
-  color: var(--color-faint);
-  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--admin-faint);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-/* Stat card v2 additions: icon chip, progress bar, trend chip */
 .admin-stat-card--v2 {
-  gap: var(--admin-space-sm, 0.75rem);
+  gap: 0.75rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 .admin-stat-card--v2:hover {
   transform: translateY(-2px);
-  border-color: rgba(124, 77, 255, 0.4);
-  box-shadow: var(--shadow-glow-accent);
+  border-color: rgba(227, 53, 13, 0.4);
+  box-shadow: var(--admin-shadow-glow);
 }
 .admin-stat-icon-chip {
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: var(--radius-md, 0.5rem);
+  border-radius: 0.875rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--color-accent-500), var(--color-accent2-500));
+  background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
   color: white;
   flex-shrink: 0;
 }
@@ -279,35 +261,35 @@ input[type='search'] {
 .admin-stat-progress-track {
   height: 4px;
   border-radius: 999px;
-  background: var(--color-border);
+  background: var(--admin-border);
   overflow: hidden;
 }
 .admin-stat-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-accent-500), var(--color-accent2-500));
+  background: linear-gradient(90deg, var(--admin-primary), var(--admin-secondary));
   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .admin-stat-trend-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  font-size: var(--text-xs);
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 700;
   padding: 0.125rem 0.5rem;
   border-radius: 999px;
 }
 .admin-stat-trend-chip[data-direction="up"] {
-  color: var(--color-success);
-  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+  color: var(--admin-success);
+  background: var(--admin-success-bg);
 }
 .admin-stat-trend-chip[data-direction="down"] {
-  color: var(--color-error);
-  background: color-mix(in srgb, var(--color-error) 14%, transparent);
+  color: var(--admin-error);
+  background: var(--admin-error-bg);
 }
 .admin-stat-trend-chip[data-direction="flat"] {
-  color: var(--color-faint);
-  background: color-mix(in srgb, var(--color-faint) 12%, transparent);
+  color: var(--admin-faint);
+  background: var(--admin-neutral-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -320,9 +302,7 @@ input[type='search'] {
 }
 
 /* ====================================================================== */
-/* ANALYTICS / CHARTS (Phase 4.4)                                         */
-/* Shared frame for recharts widgets. Reuses existing surface/border/text  */
-/* tokens — no new palette introduced.                                    */
+/* ANALYTICS / CHARTS                                                     */
 /* ====================================================================== */
 .admin-chart-container {
   display: flex;
@@ -335,32 +315,27 @@ input[type='search'] {
   gap: 0.125rem;
 }
 .admin-chart-title {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--admin-ink);
 }
 .admin-chart-description {
-  font-size: var(--text-xs);
-  color: var(--color-faint);
+  font-size: 0.75rem;
+  color: var(--admin-faint);
 }
 .admin-chart-empty {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-md, 0.5rem);
-  color: var(--color-faint);
-  font-size: var(--text-xs);
+  border: 1px dashed var(--admin-border);
+  border-radius: 0.875rem;
+  color: var(--admin-faint);
+  font-size: 0.75rem;
 }
 
 /* ====================================================================== */
-/* PHASE 4.8 — RESPONSIVENESS                                             */
-/* Mobile chart scrolling, touch-friendly hit targets, adaptive sizing.   */
+/* RESPONSIVENESS                                                         */
 /* ====================================================================== */
-
-/* recharts needs real horizontal room for axis labels + legend to stay
-   readable; rather than crushing them at narrow widths, give charts a
-   scroll container below the tablet breakpoint. */
 .admin-chart-scroll {
   overflow-x: visible;
 }
@@ -376,8 +351,6 @@ input[type='search'] {
   }
 }
 
-/* Touch targets: anything interactive inside a stat/widget card should
-   meet the ~44px minimum tap-target guidance on touch devices. */
 @media (hover: none) and (pointer: coarse) {
   .admin-stat-card--v2,
   .admin-chart-container a,
@@ -386,8 +359,6 @@ input[type='search'] {
   }
 }
 
-/* Adaptive widget sizing: stat card value shrinks slightly on narrow
-   screens so 4-across mobile grids (mobileHalf) don't wrap awkwardly. */
 @media (max-width: 480px) {
   .admin-stat-value {
     font-size: 1.375rem;
@@ -400,9 +371,6 @@ input[type='search'] {
 
 /* ====================================================================== */
 /* STATUS BADGE                                                            */
-/* One shared shape, colored via data-tone. Reuses --color-success/error/  */
-/* warning/info/neutral tokens so badge colors always match form-state     */
-/* colors elsewhere in the admin (no separate badge palette to maintain).  */
 /* ====================================================================== */
 .admin-badge {
   display: inline-flex;
@@ -410,69 +378,68 @@ input[type='search'] {
   gap: 0.375rem;
   height: 1.5rem;
   padding: 0 0.625rem;
-  border-radius: var(--radius-full);
-  font-size: var(--text-micro);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   white-space: nowrap;
 }
-.admin-badge[data-tone="success"] { color: var(--color-success); background: var(--color-success-bg); }
-.admin-badge[data-tone="error"]   { color: var(--color-error);   background: var(--color-error-bg); }
-.admin-badge[data-tone="warning"] { color: var(--color-warning); background: var(--color-warning-bg); }
-.admin-badge[data-tone="info"]    { color: var(--color-info);    background: var(--color-info-bg); }
-.admin-badge[data-tone="neutral"] { color: var(--color-neutral); background: var(--color-neutral-bg); }
+.admin-badge[data-tone="success"] { color: var(--admin-success); background: var(--admin-success-bg); }
+.admin-badge[data-tone="error"]   { color: var(--admin-error);   background: var(--admin-error-bg); }
+.admin-badge[data-tone="warning"] { color: var(--admin-warning); background: var(--admin-warning-bg); }
+.admin-badge[data-tone="info"]    { color: var(--admin-info);    background: var(--admin-info-bg); }
+.admin-badge[data-tone="neutral"] { color: var(--admin-neutral); background: var(--admin-neutral-bg); }
 
 /* ====================================================================== */
 /* TABLE / DENSE LIST UTILITIES                                            */
-/* For any future table-shaped views (contact messages, blog list).        */
 /* ====================================================================== */
 .admin-table-wrap {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--admin-border);
+  border-radius: 1.25rem;
   overflow-x: auto;
   overflow-y: hidden;
+  background: var(--admin-surface);
 }
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-sm);
+  font-size: 0.875rem;
 }
 .admin-table thead th {
   position: sticky;
   top: 0;
   z-index: var(--z-admin-sticky);
-  background: var(--color-bg-elevated);
+  background: var(--admin-bg-elevated);
   text-align: left;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--color-faint);
+  color: var(--admin-faint);
   padding: 0.75rem var(--admin-space-card);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--admin-border);
 }
 .admin-table tbody td {
   padding: 0.875rem var(--admin-space-card);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-muted);
+  border-bottom: 1px solid var(--admin-border);
+  color: var(--admin-muted);
 }
 .admin-table tbody tr:last-child td { border-bottom: none; }
 .admin-table tbody tr {
   transition: background-color var(--admin-duration-fast) var(--admin-ease-out);
 }
-.admin-table tbody tr:hover { background: var(--color-surface-hover); }
+.admin-table tbody tr:hover { background: var(--admin-surface-hover); }
 
 /* ====================================================================== */
 /* SIDEBAR / TOPBAR SHELL UTILITIES                                        */
-/* Pure layout + surface, no motion/interaction wired here (Phase 2.2).    */
 /* ====================================================================== */
 .admin-sidebar {
   width: var(--admin-sidebar-w);
   flex-shrink: 0;
   min-height: 100vh;
-  background: var(--color-bg-elevated);
-  border-right: 1px solid var(--color-border);
+  background: var(--admin-surface);
+  border-right: 1px solid var(--admin-border);
   z-index: var(--z-admin-sidebar);
   padding-top: var(--safe-top);
   padding-left: var(--safe-left);
@@ -487,7 +454,7 @@ input[type='search'] {
   padding-left: calc(var(--admin-space-page-sm) + var(--safe-left));
   padding-right: calc(var(--admin-space-page-sm) + var(--safe-right));
   border-bottom: 1px solid transparent;
-  background: var(--color-bg);
+  background: var(--admin-bg);
   position: sticky;
   top: 0;
   z-index: var(--z-admin-sticky);
@@ -496,66 +463,57 @@ input[type='search'] {
               box-shadow var(--admin-duration-base) var(--admin-ease-out),
               backdrop-filter var(--admin-duration-base) var(--admin-ease-out);
 }
-/* Applied via a scroll listener (see TopNavbar.tsx) once the page has
-   scrolled past a small threshold — the topbar starts flush with the
-   page background (no visible seam at scrollTop 0) and only becomes a
-   glass surface once there's content sliding underneath it to blur. */
 .admin-topbar[data-scrolled="true"] {
-  background: rgba(10, 11, 16, 0.72);
-  backdrop-filter: blur(var(--blur-md)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(140%);
-  border-bottom-color: var(--color-border);
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 254, 247, 0.85);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom-color: var(--admin-border);
+  box-shadow: var(--admin-shadow-sm);
 }
 .admin-sidebar-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--z-admin-sidebar-overlay);
-  background: rgba(4, 5, 8, 0.6);
-  backdrop-filter: blur(var(--blur-sm));
-  -webkit-backdrop-filter: blur(var(--blur-sm));
+  background: rgba(26, 26, 46, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 /* ====================================================================== */
 /* MODAL / CONFIRM DIALOG SURFACE                                          */
-/* Replaces native confirm()/alert(). Layout only — open/close motion      */
-/* and focus trapping are wired in the component layer (Phase 2.2+).       */
 /* ====================================================================== */
 .admin-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: var(--z-admin-modal-backdrop);
-  background: rgba(4, 5, 8, 0.65);
-  backdrop-filter: blur(var(--blur-sm));
-  -webkit-backdrop-filter: blur(var(--blur-sm));
+  background: rgba(26, 26, 46, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .admin-modal {
   position: fixed;
   z-index: var(--z-admin-modal);
-  background: var(--color-card);
-  border: 1px solid var(--color-border-hover);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-pop);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border-hover);
+  border-radius: 1.25rem;
+  box-shadow: var(--admin-shadow-lg);
   padding: var(--admin-space-card);
 }
 
-/* Command palette search row — glows on focus via :focus-within so the
-   "search focus" animation needs no extra JS state; the browser's own
-   focus tracking on the <input> drives the parent row's appearance. */
 .admin-command-search-row {
-  border-bottom-color: var(--color-border);
+  border-bottom-color: var(--admin-border);
   transition: border-color var(--admin-duration-fast) var(--admin-ease-out),
               background-color var(--admin-duration-fast) var(--admin-ease-out);
 }
 .admin-command-search-row:focus-within {
-  border-bottom-color: var(--color-accent-500);
-  background: rgba(124, 77, 255, 0.04);
+  border-bottom-color: var(--admin-primary);
+  background: rgba(227, 53, 13, 0.04);
 }
 .admin-command-search-icon {
   transition: color var(--admin-duration-fast) var(--admin-ease-out);
 }
 .admin-command-search-row:focus-within .admin-command-search-icon {
-  color: var(--color-accent-400) !important;
+  color: var(--admin-primary) !important;
 }
 
 /* ====================================================================== */
@@ -567,73 +525,78 @@ input[type='search'] {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  background: var(--color-card);
-  border: 1px solid var(--color-border-hover);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border-hover);
+  border-radius: 0.875rem;
+  box-shadow: var(--admin-shadow-lg);
   padding: 0.75rem 1rem;
-  font-size: var(--text-sm);
-  color: var(--color-ink);
+  font-size: 0.875rem;
+  color: var(--admin-ink);
 }
 
 /* ====================================================================== */
-/* SKELETON — dense variant for table rows / list items                    */
-/* Reuses public .skeleton + shimmer keyframe; adds a fixed-height row     */
-/* shape for CRUD lists so loading states don't jump when data arrives.    */
+/* SKELETON — dense variant                                                */
 /* ====================================================================== */
 .admin-skeleton-row {
   height: 3.5rem;
-  border-radius: var(--radius-md);
+  border-radius: 0.875rem;
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+}
+.admin-skeleton-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 /* ====================================================================== */
 /* SCROLLBAR — dense/sidebar variant                                       */
-/* Thinner than the public 8px scrollbar; sidebars and side panels are     */
-/* narrow and a full-width scrollbar reads heavy at that scale.            */
 /* ====================================================================== */
 .admin-scroll-thin::-webkit-scrollbar { width: 5px; height: 5px; }
 .admin-scroll-thin::-webkit-scrollbar-track { background: transparent; }
 .admin-scroll-thin::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
-  border-radius: var(--radius-full);
+  background: var(--admin-border-hover);
+  border-radius: 999px;
 }
 
 /* ====================================================================== */
 /* AUTH — shared input/button primitives                                   */
-/* Used by the forgot/reset/change-password forms (components/admin/auth/  */
-/* recovery, components/admin/auth/change-password). Kept minimal and     */
-/* reuses the same tokens as components/admin/ui/Input.tsx and Button.tsx  */
-/* so the raw-input auth forms stay visually identical to the componentized*/
-/* login form.                                                             */
 /* ====================================================================== */
 .admin-input {
   height: 2.5rem;
   padding: 0 0.875rem;
-  font-size: var(--text-sm);
-  color: var(--color-ink);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  color: var(--admin-ink);
+  background: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.875rem;
   transition: border-color var(--admin-duration-fast) ease, box-shadow var(--admin-duration-fast) ease;
 }
 .admin-input::placeholder {
-  color: var(--color-faint);
+  color: var(--admin-faint);
 }
 .admin-input:hover:not(:disabled) {
-  border-color: var(--color-border-hover);
+  border-color: var(--admin-border-hover);
 }
 .admin-input:focus-visible {
   outline: none;
-  border-color: var(--color-accent-500);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-500) 25%, transparent);
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(227, 53, 13, 0.15);
 }
 .admin-input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  background: color-mix(in srgb, var(--color-surface) 50%, transparent);
+  background: var(--admin-bg-elevated);
 }
 .admin-input[aria-invalid="true"] {
-  border-color: var(--color-error);
+  border-color: var(--admin-error);
 }
 
 .admin-btn {
@@ -643,17 +606,18 @@ input[type='search'] {
   gap: 0.5rem;
   height: 2.5rem;
   padding: 0 1.25rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: var(--tracking-tight);
-  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border-radius: 0.875rem;
   border: 1px solid transparent;
   cursor: pointer;
   transition: opacity var(--admin-duration-fast) ease, transform var(--admin-duration-fast) ease, box-shadow var(--admin-duration-fast) ease;
+  font-family: "Poppins", sans-serif;
 }
 .admin-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent-500) 35%, transparent);
+  box-shadow: 0 0 0 3px rgba(227, 53, 13, 0.25);
 }
 .admin-btn:disabled {
   opacity: 0.55;
@@ -661,18 +625,17 @@ input[type='search'] {
 }
 .admin-btn-primary {
   color: #fff;
-  background: linear-gradient(135deg, var(--color-accent-500) 0%, var(--color-accent2-500) 100%);
-  box-shadow: 0 0 20px rgba(124, 77, 255, 0.25);
+  background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-secondary) 100%);
+  box-shadow: 0 4px 12px rgba(227, 53, 13, 0.25);
 }
 .admin-btn-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 0 28px rgba(124, 77, 255, 0.35);
+  box-shadow: 0 6px 20px rgba(227, 53, 13, 0.35);
 }
 .admin-btn-primary:active:not(:disabled) {
   transform: translateY(0);
 }
 
-/* Spinner rotation used by the auth forms' inline loading indicators. */
 @keyframes spin {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
@@ -680,10 +643,6 @@ input[type='search'] {
 
 /* ====================================================================== */
 /* REDUCED MOTION                                                          */
-/* Public globals.css already disables animation/transition durations     */
-/* globally under prefers-reduced-motion; this just guards admin-specific */
-/* transform-based hover states the same way .hover-lift/.card-interactive */
-/* are guarded there.                                                      */
 /* ====================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .admin-stat-card[data-linked="true"]:hover,
