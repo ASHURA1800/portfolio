@@ -81,7 +81,7 @@ export default function RootLayout({
         {/* Runs before hydration to avoid a flash of the wrong theme. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="font-sans antialiased bg-bg text-ink">
+      <body className="pokemon-theme font-sans antialiased">
         <PokeballIntro />
         <ThemeProvider>
           <SiteChrome>{children}</SiteChrome>

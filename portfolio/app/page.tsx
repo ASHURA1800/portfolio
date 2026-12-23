@@ -1,110 +1,143 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { SkipLink } from "@/components/ui/SkipLink";
-import { Footer } from "@/components/layout/Footer";
-import { HeroSection } from "@/components/sections/HeroSection";
-import { AboutSection } from "@/components/sections/AboutSection";
-import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { SkillsSection } from "@/components/sections/SkillsSection";
-import { ExperienceSection } from "@/components/sections/ExperienceSection";
-import { RoadmapSection } from "@/components/sections/RoadmapSection";
-import { CertificationsSection } from "@/components/sections/CertificationsSection";
-import { ContactSection } from "@/components/sections/ContactSection";
+import Link from "next/link";
+import TrainerCard from "@/components/layout/TrainerCard";
 import { PersonJsonLd } from "@/components/seo/PersonJsonLd";
 import {
   getProfile,
   getSkills,
   getExperience,
   getFeaturedProjects,
-  getRoadmap,
-  skillCategories,
-  skillsByCategory,
 } from "@/lib/content";
 import { getSocials } from "@/lib/content/socials";
+import PokeballLanding from "@/components/ui/PokeballLanding";
+import ExperienceTabs from "@/components/sections/ExperienceTabs";
+import { Suspense } from "react";
 
-// Content is DB-driven. ISR: prerendered at build, revalidated every 60s so
-// admin edits appear without a redeploy.
 export const revalidate = 60;
 
 export default async function Home() {
-  const [profile, skills, experience, projects, roadmap] =
-    await Promise.all([
-      getProfile(),
-      getSkills(),
-      getExperience(),
-      getFeaturedProjects(),
-      getRoadmap(),
-    ]);
+  const [profile, skills, experience, projects] = await Promise.all([
+    getProfile(),
+    getSkills(),
+    getExperience(),
+    getFeaturedProjects(),
+  ]);
 
   const socials = getSocials(profile);
-  const brand = profile.name || profile.username || "Portfolio";
 
-  // Compute which sections have real content so nav links stay accurate.
-  const aboutBlocks = [
-    profile.about.journey,
-    profile.about.currentFocus,
-    profile.about.philosophy,
-    profile.about.learning,
-  ].some((b) => b.trim() !== '');
-  const hasAbout =
-    aboutBlocks ||
-    skillCategories.some((cat) => skillsByCategory(skills, cat).length > 0) ||
-    !!profile.location.trim();
-  const hasProjects = projects.length > 0;
-  const hasExperience = experience.length > 0 || !!profile.currentWork.trim();
-  // Certifications are fetched client-side — include the link optimistically.
-  const hasCertifications = true;
-
-  // Rotating hero titles: profile.title first, then distinct experience roles.
-  const heroRoles = Array.from(
-    new Set([profile.title, ...experience.map((e) => e.role)].filter(Boolean)),
-  );
-
-  // Years of experience, derived from earliest experience start_date.
   const earliestStart = experience.reduce<number | null>((min, e) => {
     const year = new Date(e.start_date).getFullYear();
     if (Number.isNaN(year)) return min;
     return min === null ? year : Math.min(min, year);
   }, null);
+  
   const yearsExperience = earliestStart
     ? Math.max(1, new Date().getFullYear() - earliestStart)
     : null;
 
-  const heroStats = [
-    yearsExperience !== null && { value: yearsExperience, suffix: '+', label: 'Years experience' },
-    projects.length > 0 && { value: projects.length, suffix: '+', label: 'Projects shipped' },
-    skills.length > 0 && { value: skills.length, suffix: '+', label: 'Technologies' },
-  ].filter(Boolean) as { value: number; suffix?: string; label: string }[];
-
-  const visibleSections = [
-    hasAbout && '#about',
-    hasProjects && '#projects',
-    hasExperience && '#experience',
-    hasCertifications && '#certifications',
-    '#contact',
-  ].filter(Boolean) as string[];
+  const stats = [
+    yearsExperience !== null && { 
+      value: yearsExperience, 
+      suffix: '+', 
+      label: 'Years' 
+    },
+    projects.length > 0 && { 
+      value: projects.length, 
+      suffix: '+', 
+      label: 'Projects' 
+    },
+    skills.length > 0 && { 
+      value: skills.length, 
+      suffix: '+', 
+      label: 'Skills' 
+    },
+  ].filter(Boolean) as Array<{ value: number; suffix?: string; label: string }>;
 
   return (
     <>
       <PersonJsonLd profile={profile} socials={socials} />
-      <SkipLink />
-      <Navbar brand={brand} socials={socials} visibleSections={visibleSections} resume={profile.resume} />
-      <main id="main-content">
-        <HeroSection
-          profile={profile}
-          socials={socials}
-          roles={heroRoles}
-          stats={heroStats}
-        />
-        <AboutSection profile={profile} skills={skills} experience={experience} stats={heroStats} />
-        <ProjectsSection projects={projects} githubUrl={profile.github} />
-        <SkillsSection skills={skills} skillsNote={profile.skillsNote} />
-        <ExperienceSection experience={experience} currentWork={profile.currentWork} />
-        {/* Renders only once the table has real entries. */}
-        <RoadmapSection roadmap={roadmap} />
-        <CertificationsSection />
-        <ContactSection profile={profile} socials={socials} />
-      </main>
-      <Footer profile={profile} socials={socials} />
+      
+      <PokeballLanding />
+      
+      <div id="poke-info">
+        <div className="page-in" aria-hidden="true" />
+        
+        <div className="scene" aria-hidden="true">
+          <div className="cloud c1" />
+          <div className="cloud c2" />
+          <div className="cloud c3" />
+          <div className="cloud c4" />
+        </div>
+
+        <div className="site">
+          <div className="site-top">
+            <Link href="/" className="pdx-back">
+              <span className="pdx-back-arrow">←</span>
+              Home
+            </Link>
+          </div>
+
+          <Suspense fallback={<div className="side">Loading...</div>}>
+            <TrainerCard 
+              profile={profile} 
+              socials={socials} 
+              stats={stats} 
+            />
+          </Suspense>
+
+          <main className="main">
+            <section className="sec reveal">
+              <h2 className="sec-title">About Me</h2>
+              <p className="pdx-lead">{profile?.bio || "Full Stack Developer passionate about building robust, scalable applications with modern web technologies."}</p>
+            </section>
+
+            <section className="sec reveal">
+              <h2 className="sec-title">Projects</h2>
+              <div className="pdx-projects">
+                {projects.slice(0, 4).map((project) => (
+                  <a 
+                    key={project.id} 
+                    href={project.live_url || project.github_url || "#"} 
+                    className="pdx-proj"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <h4>{project.title}</h4>
+                    <p>{project.description || project.subtitle}</p>
+                    <span className="pdx-proj-arrow">↗</span>
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            <section className="sec reveal">
+              <h2 className="sec-title">Skills</h2>
+              <div className="pdx-chips">
+                {skills.map((skill) => (
+                  <span key={skill.name} className="pdx-chip">
+                    {skill.name}
+                  </span>
+                ))}
+              </div>
+            </section>
+
+            <ExperienceTabs experience={experience} />
+
+            <section className="sec reveal">
+              <h2 className="sec-title">Contact</h2>
+              <p className="pdx-lead">
+                Interested in working together? Reach out via{' '}
+                <a href={socials.find(s => s.platform === 'email')?.href || 'mailto:sagarsamanta8261@gmail.com'}>
+                  Email
+                </a>{' '}
+                or connect on{' '}
+                <a href={socials.find(s => s.platform === 'linkedin')?.href || '#'} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>.
+              </p>
+            </section>
+          </main>
+        </div>
+      </div>
     </>
   );
 }

@@ -1,0 +1,88 @@
+
+> portfolio@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.19
+   - Environments: .env.local
+   - Experiments (use with caution):
+     · optimizePackageImports
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 11.3s
+   Linting and checking validity of types ...
+
+./components/sections/PokemonContact.tsx
+17:34  Warning: 'profile' is defined but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+   Collecting page data ...
+ ⚠ Using edge runtime on a page currently disables static generation for that page
+   Generating static pages (0/29) ...
+   Generating static pages (7/29) 
+   Generating static pages (14/29) 
+   Generating static pages (21/29) 
+ ✓ Generating static pages (29/29)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS  Revalidate  Expire
+┌ ○ /                                      992 B         107 kB          1m      1y
+├ ○ /_not-found                            221 B         102 kB
+├ ƒ /admin                                160 kB         317 kB
+├ ƒ /admin/certifications                7.51 kB         176 kB
+├ ƒ /admin/change-password               4.09 kB         158 kB
+├ ƒ /admin/experience                    6.04 kB         160 kB
+├ ƒ /admin/forgot-password                 933 B         164 kB
+├ ƒ /admin/login                         5.92 kB         164 kB
+├ ƒ /admin/profile                       5.31 kB         174 kB
+├ ƒ /admin/projects                      9.81 kB         180 kB
+├ ƒ /admin/reset-password                7.71 kB         170 kB
+├ ƒ /admin/roadmap                       6.91 kB         165 kB
+├ ƒ /admin/skills                        7.31 kB         162 kB
+├ ƒ /api/analytics                         221 B         102 kB
+├ ƒ /api/auth/change-password              221 B         102 kB
+├ ƒ /api/auth/forgot-password              221 B         102 kB
+├ ƒ /api/auth/login                        221 B         102 kB
+├ ƒ /api/auth/logout                       221 B         102 kB
+├ ƒ /api/auth/reset-password               221 B         102 kB
+├ ƒ /api/auth/session                      221 B         102 kB
+├ ƒ /api/auth/setup                        221 B         102 kB
+├ ƒ /api/blogs                             221 B         102 kB
+├ ƒ /api/blogs/[id]                        221 B         102 kB
+├ ƒ /api/certifications                    221 B         102 kB
+├ ƒ /api/certifications/[id]               221 B         102 kB
+├ ƒ /api/contact                           221 B         102 kB
+├ ƒ /api/experience                        221 B         102 kB
+├ ƒ /api/experience/[id]                   221 B         102 kB
+├ ƒ /api/github                            221 B         102 kB
+├ ƒ /api/profile                           221 B         102 kB
+├ ƒ /api/projects                          221 B         102 kB
+├ ƒ /api/projects/[id]                     221 B         102 kB
+├ ƒ /api/resume/download                   221 B         102 kB
+├ ƒ /api/roadmap                           221 B         102 kB
+├ ƒ /api/roadmap/[id]                      221 B         102 kB
+├ ƒ /api/skills                            221 B         102 kB
+├ ƒ /api/skills/[id]                       221 B         102 kB
+├ ƒ /api/storage/[bucket]                  221 B         102 kB
+├ ƒ /api/testimonials                      221 B         102 kB
+├ ƒ /api/testimonials/[id]                 221 B         102 kB
+├ ○ /blog                                  839 B         106 kB          1m      1y
+├ ● /blog/[slug]                           839 B         106 kB
+├ ○ /manifest.webmanifest                  221 B         102 kB
+├ ƒ /opengraph-image                       221 B         102 kB
+├ ● /projects/[slug]                     2.17 kB         156 kB
+├ ○ /robots.txt                            221 B         102 kB
+├ ƒ /setup                               1.51 kB         104 kB
+└ ○ /sitemap.xml                           221 B         102 kB
++ First Load JS shared by all             102 kB
+  ├ chunks/1255-b8cf77ab14370e57.js        46 kB
+  ├ chunks/4bd1b696-100b9d70ed4e49c1.js  54.2 kB
+  └ other shared chunks (total)          1.95 kB
+
+
+ƒ Middleware                             40.7 kB
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
