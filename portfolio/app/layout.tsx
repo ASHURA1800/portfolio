@@ -1,11 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import { getProfile } from "@/lib/content";
-import { ThemeProvider, themeInitScript } from "@/components/providers/ThemeProvider";
-import { SiteChrome } from "@/components/providers/SiteChrome";
-import { PokeballIntro } from "@/components/ui/PokeballIntro";
+import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
-import { themeTokens } from "@/lib/theme-tokens";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -13,61 +8,25 @@ const inter = Inter({
   display: "swap",
 });
 
-// Set NEXT_PUBLIC_SITE_URL to your real domain in production — it feeds every
-// canonical/OG URL. Falls back to localhost so no fake public domain is ever
-// stamped into metadata before you've set it.
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-poppins",
+  display: "swap",
+});
 
-// Metadata is derived from the DB-backed profile. When fields are empty, neutral
-// fallbacks keep the site valid without inventing a persona. Async so an admin
-// edit to the profile updates SEO metadata too (ISR-cached).
-export async function generateMetadata(): Promise<Metadata> {
-  const profile = await getProfile();
-  const displayName = profile.name || "Portfolio";
-  const headline = profile.title ? `${displayName} — ${profile.title}` : displayName;
-  const summary = profile.bio || `${displayName} — projects and writing.`;
-  const handle = profile.username ? `@${profile.username}` : undefined;
-
-  return {
-    metadataBase: new URL(SITE_URL),
-    title: {
-      default: headline,
-      template: `%s | ${displayName}`,
-    },
-    description: summary,
-    keywords: ["Developer", "Engineer", "Next.js", "React", "TypeScript"],
-    authors: profile.name ? [{ name: profile.name }] : undefined,
-    creator: profile.name || undefined,
-    alternates: {
-      canonical: SITE_URL,
-    },
-    openGraph: {
-      type: "website",
-      locale: "en_US",
-      url: SITE_URL,
-      siteName: `${displayName} Portfolio`,
-      title: headline,
-      description: summary,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: headline,
-      description: summary,
-      creator: handle,
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true },
-    },
-  };
-}
+export const metadata: Metadata = {
+  title: "Sagar Samanta · Portfolio",
+  description: "Software Engineer · Creator · Building products by day, making content by night.",
+  icons: {
+    icon: "/favicon.png",
+  },
+};
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: themeTokens.colorBg,
-  viewportFit: "cover",
+  themeColor: "#7ac07a",
 };
 
 export default function RootLayout({
@@ -76,16 +35,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
-      <head>
-        {/* Runs before hydration to avoid a flash of the wrong theme. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="pokemon-theme font-sans antialiased">
-        <PokeballIntro />
-        <ThemeProvider>
-          <SiteChrome>{children}</SiteChrome>
-        </ThemeProvider>
+    <html lang="en" className={`${inter.variable} ${poppins.variable}`} suppressHydrationWarning>
+      <body className="antialiased">
+        {children}
       </body>
     </html>
   );

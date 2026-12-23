@@ -1,143 +1,67 @@
-import Link from "next/link";
-import TrainerCard from "@/components/layout/TrainerCard";
-import { PersonJsonLd } from "@/components/seo/PersonJsonLd";
-import {
-  getProfile,
-  getSkills,
-  getExperience,
-  getFeaturedProjects,
-} from "@/lib/content";
-import { getSocials } from "@/lib/content/socials";
-import PokeballLanding from "@/components/ui/PokeballLanding";
-import ExperienceTabs from "@/components/sections/ExperienceTabs";
-import { Suspense } from "react";
+'use client';
 
-export const revalidate = 60;
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
-export default async function Home() {
-  const [profile, skills, experience, projects] = await Promise.all([
-    getProfile(),
-    getSkills(),
-    getExperience(),
-    getFeaturedProjects(),
-  ]);
+export default function Home() {
+  const router = useRouter();
+  const [stage, setStage] = useState<'idle' | 'shake' | 'spin' | 'open' | 'flash' | 'done'>('idle');
+  const [reduceMotion, setReduceMotion] = useState(false);
 
-  const socials = getSocials(profile);
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setReduceMotion(prefersReducedMotion);
+  }, []);
 
-  const earliestStart = experience.reduce<number | null>((min, e) => {
-    const year = new Date(e.start_date).getFullYear();
-    if (Number.isNaN(year)) return min;
-    return min === null ? year : Math.min(min, year);
-  }, null);
-  
-  const yearsExperience = earliestStart
-    ? Math.max(1, new Date().getFullYear() - earliestStart)
-    : null;
+  const handleClick = () => {
+    if (stage !== 'idle' || reduceMotion) {
+      router.push('/details');
+      return;
+    }
 
-  const stats = [
-    yearsExperience !== null && { 
-      value: yearsExperience, 
-      suffix: '+', 
-      label: 'Years' 
-    },
-    projects.length > 0 && { 
-      value: projects.length, 
-      suffix: '+', 
-      label: 'Projects' 
-    },
-    skills.length > 0 && { 
-      value: skills.length, 
-      suffix: '+', 
-      label: 'Skills' 
-    },
-  ].filter(Boolean) as Array<{ value: number; suffix?: string; label: string }>;
+    setStage('shake');
+    setTimeout(() => setStage('spin'), 1000);
+    setTimeout(() => setStage('open'), 1700);
+    setTimeout(() => setStage('flash'), 2200);
+    setTimeout(() => {
+      setStage('done');
+      router.push('/details');
+    }, 2750);
+  };
+
+  if (reduceMotion) {
+    return (
+      <main id="home" className="view is-active" onClick={handleClick} style={{ cursor: 'pointer' }}>
+        <div className="home-inner">
+          <p className="hint">Tap to enter portfolio</p>
+        </div>
+      </main>
+    );
+  }
 
   return (
-    <>
-      <PersonJsonLd profile={profile} socials={socials} />
-      
-      <PokeballLanding />
-      
-      <div id="poke-info">
-        <div className="page-in" aria-hidden="true" />
-        
-        <div className="scene" aria-hidden="true">
-          <div className="cloud c1" />
-          <div className="cloud c2" />
-          <div className="cloud c3" />
-          <div className="cloud c4" />
+    <main id="home" className="view is-active" style={{ position: 'fixed', inset: 0, overflow: 'hidden', cursor: 'pointer' }} onClick={handleClick}>
+      <div className="home-inner">
+        <div className="bloom" />
+        <div className="poke-stage">
+          <button 
+            className={`pokeball ${stage === 'shake' ? 'shake' : ''} ${stage === 'spin' ? 'spin' : ''} ${stage === 'open' ? 'open' : ''}`}
+            aria-label="Open portfolio"
+          >
+            <span className="pb-top" />
+            <span className="pb-bottom" />
+            <span className="pb-band" />
+            <span className="pb-button" />
+            <span className="pb-shine" />
+            <span className="pb-sparkle" />
+          </button>
         </div>
-
-        <div className="site">
-          <div className="site-top">
-            <Link href="/" className="pdx-back">
-              <span className="pdx-back-arrow">←</span>
-              Home
-            </Link>
-          </div>
-
-          <Suspense fallback={<div className="side">Loading...</div>}>
-            <TrainerCard 
-              profile={profile} 
-              socials={socials} 
-              stats={stats} 
-            />
-          </Suspense>
-
-          <main className="main">
-            <section className="sec reveal">
-              <h2 className="sec-title">About Me</h2>
-              <p className="pdx-lead">{profile?.bio || "Full Stack Developer passionate about building robust, scalable applications with modern web technologies."}</p>
-            </section>
-
-            <section className="sec reveal">
-              <h2 className="sec-title">Projects</h2>
-              <div className="pdx-projects">
-                {projects.slice(0, 4).map((project) => (
-                  <a 
-                    key={project.id} 
-                    href={project.live_url || project.github_url || "#"} 
-                    className="pdx-proj"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <h4>{project.title}</h4>
-                    <p>{project.description || project.subtitle}</p>
-                    <span className="pdx-proj-arrow">↗</span>
-                  </a>
-                ))}
-              </div>
-            </section>
-
-            <section className="sec reveal">
-              <h2 className="sec-title">Skills</h2>
-              <div className="pdx-chips">
-                {skills.map((skill) => (
-                  <span key={skill.name} className="pdx-chip">
-                    {skill.name}
-                  </span>
-                ))}
-              </div>
-            </section>
-
-            <ExperienceTabs experience={experience} />
-
-            <section className="sec reveal">
-              <h2 className="sec-title">Contact</h2>
-              <p className="pdx-lead">
-                Interested in working together? Reach out via{' '}
-                <a href={socials.find(s => s.platform === 'email')?.href || 'mailto:sagarsamanta8261@gmail.com'}>
-                  Email
-                </a>{' '}
-                or connect on{' '}
-                <a href={socials.find(s => s.platform === 'linkedin')?.href || '#'} target="_blank" rel="noopener noreferrer">
-                  LinkedIn
-                </a>.
-              </p>
-            </section>
-          </main>
-        </div>
+        <p className="hint">Click to meet Sagar</p>
       </div>
-    </>
+      
+      {stage === 'flash' && (
+        <div className="flash go" />
+      )}
+    </main>
   );
 }
