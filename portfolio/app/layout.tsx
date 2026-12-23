@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { getProfile } from "@/lib/content";
 import { ThemeProvider, themeInitScript } from "@/components/providers/ThemeProvider";
 import { SiteChrome } from "@/components/providers/SiteChrome";
+import { PokeballIntro } from "@/components/ui/PokeballIntro";
 import "./globals.css";
 import { themeTokens } from "@/lib/theme-tokens";
 
@@ -81,6 +82,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="font-sans antialiased bg-bg text-ink">
+        <PokeballIntro />
         <ThemeProvider>
           <SiteChrome>{children}</SiteChrome>
         </ThemeProvider>
