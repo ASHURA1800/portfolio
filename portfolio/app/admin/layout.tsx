@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './admin-theme.css';
 import { ToastProvider } from '@/components/admin/ui/Toast';
+import { ThemeProvider } from '@/components/providers/ThemeProvider';
 
 // The entire /admin subtree — including /admin/login — must never appear
 // in search results or be followed by crawlers.
@@ -9,5 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
-  return <ToastProvider>{children}</ToastProvider>;
+  return (
+    <ThemeProvider>
+      <ToastProvider>{children}</ToastProvider>
+    </ThemeProvider>
+  );
 }
