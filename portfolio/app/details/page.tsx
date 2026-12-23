@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
 
 export default function DetailsPage() {
   const [activeCo, setActiveCo] = useState("0");
@@ -19,26 +21,26 @@ export default function DetailsPage() {
 
         <div className="site">
           <div className="site-top">
-            <a href="/" className="pdx-back" aria-label="Back to grass">
+            <Link href="/" className="pdx-back" aria-label="Back to grass">
               <span className="pdx-back-arrow">←</span> Back to Grass
-            </a>
+            </Link>
           </div>
 
           <aside className="side">
             <div className="side-tag"><span className="mini-ball"></span>Pokémon Details</div>
             <div className="side-hero">
               <div className="side-shadow" aria-hidden="true"></div>
-              <img 
+              <Image 
                 className="side-avatar" 
                 src="/avatar.png" 
                 alt="Sagar Samanta"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none';
-                }} 
+                width={200}
+                height={200}
+                style={{ objectFit: 'contain' }}
               />
               <div className="pdx-photo"><span>★</span></div>
               <div className="side-stats" aria-hidden="true">
-                <span className="side-stat ht"><i>HT</i>5'11"</span>
+                <span className="side-stat ht"><i>HT</i>5&apos;11&quot;</span>
                 <span className="side-stat wt"><i>WT</i>67 kg</span>
               </div>
             </div>
@@ -75,7 +77,7 @@ export default function DetailsPage() {
             <section className="sec">
               <h2 className="sec-title">About</h2>
               <p className="pdx-lead">
-                I'm Sagar, a Full Stack Developer, builder, and occasional DIY engineer.
+                I&apos;m Sagar, a Full Stack Developer, builder, and occasional DIY engineer.
               </p>
               <p className="pdx-lead" style={{ marginTop: 16 }}>
                 I like making complicated things simple and finding humour in the mildly chaotic experience of
