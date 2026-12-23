@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
+import "./pokemon-theme.css";
 
 const inter = Inter({
   subsets: ["latin"],
