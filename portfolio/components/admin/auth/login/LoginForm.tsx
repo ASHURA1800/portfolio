@@ -85,8 +85,10 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5" aria-label="Sign in">
       <div>
-        <h2 className="text-xl font-semibold text-[var(--color-ink)]">Welcome back</h2>
-        <p className="text-sm text-[var(--color-faint)] mt-1">Sign in to your admin dashboard</p>
+        <h2 className="text-2xl font-bold text-[var(--color-ink)]" style={{ fontFamily: 'Poppins, sans-serif' }}>
+          Trainer Login
+        </h2>
+        <p className="text-sm text-[var(--color-faint)] mt-1">Enter your Pokédex to access the console</p>
       </div>
 
       <AnimatePresence mode="wait">

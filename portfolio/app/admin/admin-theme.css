@@ -151,8 +151,48 @@ input[type='search'] {
 /* ====================================================================== */
 .admin-shell {
   min-height: 100vh;
-  background: var(--admin-bg);
+  background: linear-gradient(180deg,
+    #cdeaf8 0%, #dceff3 30%, #e8f2ec 52%, #dcecd4 74%, #c7e2bb 100%);
   color: var(--admin-ink);
+  position: relative;
+}
+
+/* Drifting cloud layer — shared across admin views (login + shell) */
+.admin-clouds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.admin-cloud {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.9;
+  filter: drop-shadow(0 8px 10px rgba(120, 150, 180, 0.18));
+}
+.admin-cloud::before,
+.admin-cloud::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+}
+.admin-cloud::before { width: 62px; height: 62px; left: 24px; top: 8px; }
+.admin-cloud::after  { width: 38px; height: 38px; left: -16px; top: 12px; }
+.admin-cloud.c1 { top:  6%; left:  6%; transform: scale(0.9);  animation: admin-drift 70s linear infinite; }
+.admin-cloud.c2 { top: 12%; left: 42%; transform: scale(1.15); animation: admin-drift 96s linear -22s infinite; }
+.admin-cloud.c3 { top:  4%; left: 68%; transform: scale(0.7);  animation: admin-drift 60s linear -36s infinite; }
+.admin-cloud.c4 { top: 18%; left: 86%; transform: scale(1);    animation: admin-drift 112s linear -55s infinite; }
+@keyframes admin-drift {
+  from { margin-left: -180px; }
+  to   { margin-left: 105vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-cloud { animation: none !important; }
 }
 
 .admin-page {
