@@ -10,9 +10,6 @@ import { NAV_GROUPS, type NavGroupId } from '@/lib/admin/navigation.config';
 import { getGroupedNavRoutes } from '@/lib/admin/route-helpers';
 import { drawerBackdropAnimation } from '@/lib/motion';
 
-// Nav items are no longer hardcoded here — every sidebar entry, its icon,
-// label, and grouping comes from lib/admin/navigation.config.ts. Adding or
-// renaming a route only requires editing that one file.
 const GROUPED_ROUTES = getGroupedNavRoutes();
 const GROUP_ORDER: NavGroupId[] = ['main', 'content', 'writing'];
 
@@ -25,7 +22,7 @@ const SidebarContent = memo(function SidebarContent({ userEmail }: AdminSidebarP
 
   return (
     <div
-      className="admin-glass-panel admin-sidebar"
+      className="admin-sidebar"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -34,57 +31,98 @@ const SidebarContent = memo(function SidebarContent({ userEmail }: AdminSidebarP
         transition: 'width 0.25s var(--admin-ease-out)',
         overflow: 'hidden',
         flexShrink: 0,
+        background: 'linear-gradient(180deg, #f0f4f8 0%, #e8eef3 100%)',
+        borderRight: '3px solid #2b3560',
       }}
     >
-      {/* Wordmark */}
+      {/* Trainer Card Header */}
       <Link
         href="/admin"
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '0.625rem',
-          padding: '1.125rem 1rem 0.875rem',
+          gap: '0.75rem',
+          padding: '1.25rem 1rem 1rem',
           textDecoration: 'none',
           flexShrink: 0,
           overflow: 'hidden',
+          borderBottom: '2px solid rgba(43, 53, 96, 0.1)',
+          background: 'linear-gradient(135deg, #fffef7 0%, #f6f8fa 100%)',
         }}
         aria-label="Admin home"
       >
+        {/* Pokeball avatar */}
         <span
           style={{
-            width: '1.875rem',
-            height: '1.875rem',
-            borderRadius: 'var(--radius-md)',
-            background: 'linear-gradient(135deg, var(--color-accent-500), var(--color-accent2-500))',
+            width: '2.5rem',
+            height: '2.5rem',
+            borderRadius: '50%',
+            background: 'linear-gradient(180deg, #e3350d 0%, #e3350d 50%, white 50%, white 100%)',
+            border: '2px solid #2b3560',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontWeight: 700,
-            fontSize: 'var(--text-sm)',
-            color: 'white',
             flexShrink: 0,
+            position: 'relative',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
           }}
           aria-hidden="true"
         >
-          A
+          <span
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '8px',
+              height: '8px',
+              background: 'white',
+              border: '2px solid #2b3560',
+              borderRadius: '50%',
+            }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: 0,
+              right: 0,
+              height: '2px',
+              background: '#2b3560',
+              transform: 'translateY(-50%)',
+            }}
+          />
         </span>
         <AnimatePresence initial={false}>
           {!collapsed && (
-            <motion.span
+            <motion.div
               initial={{ opacity: 0, width: 0 }}
               animate={{ opacity: 1, width: 'auto' }}
               exit={{ opacity: 0, width: 0 }}
               transition={{ duration: 0.2 }}
-              style={{
-                fontWeight: 600,
-                fontSize: 'var(--text-sm)',
-                color: 'var(--color-ink)',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-              }}
+              style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}
             >
-              Portfolio Admin
-            </motion.span>
+              <div
+                style={{
+                  fontWeight: 800,
+                  fontSize: '1rem',
+                  color: '#2b3560',
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                Pokédex
+              </div>
+              <div
+                style={{
+                  fontSize: '0.75rem',
+                  color: '#6c7791',
+                  fontWeight: 500,
+                  marginTop: '2px',
+                }}
+              >
+                Trainer Admin
+              </div>
+            </motion.div>
           )}
         </AnimatePresence>
       </Link>
@@ -97,7 +135,7 @@ const SidebarContent = memo(function SidebarContent({ userEmail }: AdminSidebarP
           flex: 1,
           overflowY: 'auto',
           overflowX: 'hidden',
-          padding: '0 0.5rem',
+          padding: '0.5rem 0.5rem',
         }}
       >
         {GROUP_ORDER.map((groupId) => {
@@ -128,9 +166,6 @@ export default function AdminSidebar({ userEmail }: AdminSidebarProps) {
   const { mobileOpen, closeMobile } = useSidebar();
   const reduceMotion = useReducedMotion();
 
-  // Swipe-to-close: a left-drag past ~80px, or a fast leftward flick,
-  // dismisses the drawer — mirrors the native iOS/Android edge-drawer
-  // gesture users already expect from any app with a slide-out nav.
   const handleDragEnd = (_e: PointerEvent, info: PanInfo) => {
     const draggedFarEnough = info.offset.x < -80;
     const flickedFast = info.velocity.x < -400;
@@ -148,7 +183,6 @@ export default function AdminSidebar({ userEmail }: AdminSidebarProps) {
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               key="backdrop"
               variants={reduceMotion ? { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 1 } } : drawerBackdropAnimation}
@@ -159,11 +193,6 @@ export default function AdminSidebar({ userEmail }: AdminSidebarProps) {
               onClick={closeMobile}
               aria-hidden="true"
             />
-
-            {/* Drawer — draggable for swipe-to-close. When reduced motion is
-                on, both the entrance/exit and the drag gesture are disabled:
-                a user who has asked for less motion also shouldn't have the
-                drawer chase their finger around. It simply appears/disappears. */}
             <motion.div
               key="drawer"
               initial={reduceMotion ? { x: 0 } : { x: '-100%' }}
@@ -181,8 +210,6 @@ export default function AdminSidebar({ userEmail }: AdminSidebarProps) {
                 left: 0,
                 bottom: 0,
                 zIndex: 'var(--z-admin-sidebar)' as unknown as number,
-                // GPU-composited transform, not left/width — keeps the drag
-                // and spring animation off the main thread's layout pass.
                 willChange: 'transform',
                 touchAction: 'pan-y',
               }}

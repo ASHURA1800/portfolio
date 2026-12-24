@@ -24,14 +24,14 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
   return (
     <div
       style={{
-        borderTop: '1px solid var(--color-border)',
+        borderTop: '2px solid rgba(43, 53, 96, 0.1)',
         padding: '0.75rem 0.625rem 0.625rem',
         display: 'flex',
         flexDirection: 'column',
         gap: '0.375rem',
+        background: 'linear-gradient(135deg, #fffef7 0%, #f6f8fa 100%)',
       }}
     >
-      {/* User row */}
       <div
         style={{
           display: 'flex',
@@ -41,24 +41,46 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
           justifyContent: collapsed ? 'center' : 'flex-start',
         }}
       >
-        {/* Avatar */}
+        {/* Pokeball avatar */}
         <span
           style={{
-            width: '1.875rem',
-            height: '1.875rem',
-            borderRadius: 'var(--radius-full)',
-            background: 'linear-gradient(135deg, var(--color-accent-600), var(--color-accent2-600))',
+            width: '2rem',
+            height: '2rem',
+            borderRadius: '50%',
+            background: 'linear-gradient(180deg, #e3350d 0%, #e3350d 50%, white 50%, white 100%)',
+            border: '2px solid #2b3560',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 'var(--text-xs)',
-            fontWeight: 700,
-            color: 'white',
             flexShrink: 0,
+            position: 'relative',
           }}
           aria-hidden="true"
         >
-          {initials}
+          <span
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: '6px',
+              height: '6px',
+              background: 'white',
+              border: '1px solid #2b3560',
+              borderRadius: '50%',
+            }}
+          />
+          <span
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: 0,
+              right: 0,
+              height: '1px',
+              background: '#2b3560',
+              transform: 'translateY(-50%)',
+            }}
+          />
         </span>
 
         <AnimatePresence initial={false}>
@@ -69,13 +91,14 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
               exit={{ opacity: 0, width: 0 }}
               transition={{ duration: 0.2 }}
               style={{
-                fontSize: 'var(--text-xs)',
-                color: 'var(--color-faint)',
+                fontSize: '0.75rem',
+                color: '#6c7791',
                 overflow: 'hidden',
                 whiteSpace: 'nowrap',
                 textOverflow: 'ellipsis',
                 flex: 1,
                 minWidth: 0,
+                fontWeight: 500,
               }}
             >
               {userEmail}
@@ -84,7 +107,6 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
         </AnimatePresence>
       </div>
 
-      {/* Actions row */}
       <div
         style={{
           display: 'flex',
@@ -92,7 +114,6 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
           justifyContent: collapsed ? 'center' : 'space-between',
         }}
       >
-        {/* Logout */}
         <button
           type="button"
           onClick={handleLogout}
@@ -104,23 +125,24 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
             alignItems: 'center',
             justifyContent: 'center',
             gap: '0.375rem',
-            padding: '0.4rem 0.5rem',
-            borderRadius: 'var(--radius-sm)',
+            padding: '0.5rem 0.625rem',
+            borderRadius: '10px',
             border: 'none',
             background: 'none',
-            color: 'var(--color-faint)',
-            fontSize: 'var(--text-xs)',
+            color: '#6c7791',
+            fontSize: '0.8rem',
             cursor: 'pointer',
             transition: 'color 0.15s, background 0.15s',
+            fontWeight: 500,
           }}
           onMouseEnter={(e) => {
             const el = e.currentTarget;
-            el.style.color = 'var(--color-error)';
-            el.style.background = 'rgba(255,92,113,0.08)';
+            el.style.color = '#e3350d';
+            el.style.background = 'rgba(227, 53, 13, 0.08)';
           }}
           onMouseLeave={(e) => {
             const el = e.currentTarget;
-            el.style.color = 'var(--color-faint)';
+            el.style.color = '#6c7791';
             el.style.background = 'none';
           }}
         >
@@ -140,7 +162,6 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
           </AnimatePresence>
         </button>
 
-        {/* Collapse toggle — desktop only */}
         <button
           type="button"
           onClick={toggleCollapse}
@@ -153,22 +174,22 @@ export default function SidebarFooter({ userEmail }: SidebarFooterProps) {
             justifyContent: 'center',
             width: '2rem',
             height: '2rem',
-            borderRadius: 'var(--radius-sm)',
+            borderRadius: '10px',
             border: 'none',
             background: 'none',
-            color: 'var(--color-faint)',
+            color: '#6c7791',
             cursor: 'pointer',
             flexShrink: 0,
             transition: 'color 0.15s, background 0.15s',
           }}
           onMouseEnter={(e) => {
             const el = e.currentTarget;
-            el.style.color = 'var(--color-ink)';
-            el.style.background = 'rgba(255,255,255,0.06)';
+            el.style.color = '#2b3560';
+            el.style.background = 'rgba(43, 53, 96, 0.06)';
           }}
           onMouseLeave={(e) => {
             const el = e.currentTarget;
-            el.style.color = 'var(--color-faint)';
+            el.style.color = '#6c7791';
             el.style.background = 'none';
           }}
         >

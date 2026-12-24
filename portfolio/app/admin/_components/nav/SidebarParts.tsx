@@ -8,18 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight } from 'lucide-react';
 import { useSidebar } from './SidebarContext';
 
-// ─── SidebarGroup ─────────────────────────────────────────────────────────────
-
-interface SidebarGroupProps {
-  label?: string;
-  children: ReactNode;
-}
-
-/**
- * SidebarGroup
- * Visual section with optional label. Label hides when sidebar is collapsed.
- */
-export function SidebarGroup({ label, children }: SidebarGroupProps) {
+export function SidebarGroup({ label, children }: { label?: string; children: ReactNode }) {
   const { collapsed } = useSidebar();
 
   return (
@@ -32,11 +21,11 @@ export function SidebarGroup({ label, children }: SidebarGroupProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             style={{
-              fontSize: 'var(--text-micro)',
+              fontSize: '0.7rem',
               fontWeight: 700,
-              letterSpacing: 'var(--tracking-widest)',
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: 'var(--color-disabled)',
+              color: '#9aa3b4',
               padding: '0 0.75rem',
               marginBottom: '0.25rem',
               marginTop: '0.75rem',
@@ -53,23 +42,19 @@ export function SidebarGroup({ label, children }: SidebarGroupProps) {
   );
 }
 
-// ─── SidebarItem ─────────────────────────────────────────────────────────────
-
-interface SidebarItemProps {
+export function SidebarItem({
+  href,
+  label,
+  icon: Icon,
+  badge,
+  exact = false,
+}: {
   href: string;
   label: string;
   icon: LucideIcon;
   badge?: string | number;
-  /** Exact match only (for dashboard) */
   exact?: boolean;
-}
-
-/**
- * SidebarItem
- * Nav link with animated layoutId active pill, icon, label, optional badge.
- * Label and badge collapse when sidebar is collapsed — icon stays.
- */
-export function SidebarItem({ href, label, icon: Icon, badge, exact = false }: SidebarItemProps) {
+}) {
   const pathname = usePathname();
   const { collapsed, closeMobile } = useSidebar();
   const active = exact ? pathname === href : pathname === href || pathname.startsWith(href + '/');
@@ -86,27 +71,27 @@ export function SidebarItem({ href, label, icon: Icon, badge, exact = false }: S
         display: 'flex',
         alignItems: 'center',
         gap: '0.625rem',
-        padding: collapsed ? '0.625rem' : '0.5rem 0.75rem',
-        borderRadius: 'var(--radius-md)',
-        color: active ? 'var(--color-accent-300)' : 'var(--color-muted)',
-        fontWeight: active ? 500 : 400,
-        fontSize: 'var(--text-sm)',
+        padding: collapsed ? '0.625rem' : '0.625rem 0.75rem',
+        borderRadius: '10px',
+        color: active ? '#e3350d' : '#6c7791',
+        fontWeight: active ? 600 : 500,
+        fontSize: '0.9rem',
         textDecoration: 'none',
         justifyContent: collapsed ? 'center' : 'flex-start',
         transition: 'color 0.15s ease, padding 0.25s var(--admin-ease-out)',
         zIndex: 1,
       }}
     >
-      {/* Active background pill — shared layoutId so it slides between items */}
+      {/* Active pill background - uses Pokemon red */}
       {active && (
         <motion.span
           layoutId="sidebar-active-pill"
           style={{
             position: 'absolute',
             inset: 0,
-            borderRadius: 'var(--radius-md)',
-            background: 'rgba(124, 77, 255, 0.12)',
-            border: '1px solid rgba(124, 77, 255, 0.2)',
+            borderRadius: '10px',
+            background: 'rgba(227, 53, 13, 0.12)',
+            border: '2px solid rgba(227, 53, 13, 0.25)',
             zIndex: -1,
           }}
           transition={{ type: 'spring', stiffness: 500, damping: 40 }}
@@ -114,11 +99,11 @@ export function SidebarItem({ href, label, icon: Icon, badge, exact = false }: S
       )}
 
       <Icon
-        size={17}
+        size={18}
         strokeWidth={active ? 2.2 : 1.8}
         style={{
           flexShrink: 0,
-          color: active ? 'var(--color-accent-400)' : 'var(--color-faint)',
+          color: active ? '#e3350d' : '#9aa3b4',
           transition: 'color 0.15s ease',
         }}
       />
@@ -140,14 +125,12 @@ export function SidebarItem({ href, label, icon: Icon, badge, exact = false }: S
       {badge != null && !collapsed && (
         <span
           style={{
-            fontSize: 'var(--text-micro)',
+            fontSize: '0.7rem',
             fontWeight: 700,
-            padding: '0.125rem 0.4rem',
-            borderRadius: 'var(--radius-full)',
-            background: active
-              ? 'rgba(124, 77, 255, 0.25)'
-              : 'rgba(255,255,255,0.08)',
-            color: active ? 'var(--color-accent-300)' : 'var(--color-faint)',
+            padding: '0.125rem 0.5rem',
+            borderRadius: '999px',
+            background: active ? 'rgba(227, 53, 13, 0.2)' : 'rgba(43, 53, 96, 0.1)',
+            color: active ? '#e3350d' : '#6c7791',
             lineHeight: 1.4,
             flexShrink: 0,
           }}
@@ -159,25 +142,17 @@ export function SidebarItem({ href, label, icon: Icon, badge, exact = false }: S
   );
 }
 
-// ─── SidebarCollapse ──────────────────────────────────────────────────────────
-
-interface SidebarCollapseProps {
-  label: string;
-  icon: LucideIcon;
-  children: ReactNode;
-  defaultOpen?: boolean;
-}
-
-/**
- * SidebarCollapse
- * Accordion-style sub-nav group. Hidden when sidebar is icon-only (collapsed).
- */
 export function SidebarCollapse({
   label,
   icon: Icon,
   children,
   defaultOpen = false,
-}: SidebarCollapseProps) {
+}: {
+  label: string;
+  icon: LucideIcon;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}) {
   const { collapsed } = useSidebar();
   const [open, setOpen] = useState(defaultOpen);
 
@@ -193,10 +168,10 @@ export function SidebarCollapse({
           display: 'flex',
           alignItems: 'center',
           gap: '0.625rem',
-          padding: '0.5rem 0.75rem',
-          borderRadius: 'var(--radius-md)',
-          color: 'var(--color-muted)',
-          fontSize: 'var(--text-sm)',
+          padding: '0.625rem 0.75rem',
+          borderRadius: '10px',
+          color: '#6c7791',
+          fontSize: '0.9rem',
           background: 'none',
           border: 'none',
           cursor: 'pointer',
@@ -204,19 +179,19 @@ export function SidebarCollapse({
           transition: 'color 0.15s ease, background 0.15s ease',
         }}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,0.04)';
-          (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-ink)';
+          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(43, 53, 96, 0.06)';
+          (e.currentTarget as HTMLButtonElement).style.color = '#2b3560';
         }}
         onMouseLeave={(e) => {
           (e.currentTarget as HTMLButtonElement).style.background = 'none';
-          (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-muted)';
+          (e.currentTarget as HTMLButtonElement).style.color = '#6c7791';
         }}
         aria-expanded={open}
       >
-        <Icon size={17} strokeWidth={1.8} style={{ flexShrink: 0, color: 'var(--color-faint)' }} />
+        <Icon size={18} strokeWidth={1.8} style={{ flexShrink: 0, color: '#9aa3b4' }} />
         <span style={{ flex: 1 }}>{label}</span>
         <motion.span animate={{ rotate: open ? 90 : 0 }} transition={{ duration: 0.18 }}>
-          <ChevronRight size={13} style={{ color: 'var(--color-faint)' }} />
+          <ChevronRight size={13} style={{ color: '#9aa3b4' }} />
         </motion.span>
       </button>
 
