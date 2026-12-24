@@ -111,6 +111,42 @@ input[type='search'] {
 }
 
 /* ====================================================================== */
+/* OVERRIDE GLOBAL --color-* VARIABLES FOR ADMIN PANEL                     */
+/* Maps all --color-* variables to Pokémon colors so existing admin       */
+/* components automatically use the new theme.                            */
+/* ====================================================================== */
+.admin-shell {
+  --color-bg: #f0f4f8;
+  --color-bg-elevated: #e2eef7;
+  --color-surface: var(--card);
+  --color-surface-hover: #f6f8fa;
+  --color-card: var(--card);
+  --color-overlay: #f0f4f8;
+
+  --color-border: rgba(43, 53, 96, 0.1);
+  --color-border-hover: rgba(43, 53, 96, 0.2);
+  --color-border-strong: rgba(43, 53, 96, 0.3);
+
+  --color-ink: var(--ink);
+  --color-muted: #6c7791;
+  --color-faint: #9aa3b4;
+  --color-disabled: #c7c9d4;
+
+  --color-accent-500: var(--red);
+  --color-accent-400: var(--red-dark);
+  --color-accent-600: #c42d0b;
+
+  --color-success: #2fa36b;
+  --color-success-bg: rgba(47, 163, 107, 0.12);
+  --color-error: var(--red);
+  --color-error-bg: rgba(227, 53, 13, 0.12);
+  --color-warning: var(--gold);
+  --color-warning-bg: rgba(255, 203, 5, 0.2);
+
+  --shadow-glow-accent: 0 0 0 1px rgba(227, 53, 13, 0.3), 0 8px 40px rgba(227, 53, 13, 0.15);
+}
+
+/* ====================================================================== */
 /* ADMIN SURFACE                                                           */
 /* ====================================================================== */
 .admin-shell {
