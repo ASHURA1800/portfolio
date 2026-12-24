@@ -98,19 +98,16 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
   return (
     <div>
       {/* ── Page header ──────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+      <div className="admin-page-header">
         <div>
-          <h1 style={{ fontSize: 'var(--admin-text-page-title)', fontWeight: 700, color: 'var(--color-ink)', letterSpacing: 'var(--tracking-tight)' }}>
-            Skills
-          </h1>
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-faint)', marginTop: '0.25rem' }}>
+          <h1 className="admin-page-title">Skills</h1>
+          <p className="admin-page-subtitle">
             {items.length} {items.length === 1 ? 'entry' : 'entries'} · drives the public Skills section
           </p>
         </div>
         <button
           onClick={showForm ? resetForm : startCreate}
           className="admin-btn admin-btn-primary"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}
         >
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? 'Close' : 'New Skill'}
@@ -125,42 +122,31 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
       />
 
       {/* ── Toolbar: search + category tabs ─────────────── */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem' }}>
+      <div className="admin-toolbar">
         {/* Search */}
-        <div style={{ position: 'relative', maxWidth: '20rem' }}>
-          <Search size={13} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-faint)', pointerEvents: 'none' }} />
+        <div className="admin-search-wrap">
+          <Search size={13} className="admin-search-icon" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search skills…"
-            className="admin-input"
-            style={{ paddingLeft: '2.125rem', width: '100%', boxSizing: 'border-box' }}
+            className="admin-input admin-search-input"
           />
         </div>
 
         {/* Category tabs */}
-        <div style={{ display: 'flex', gap: '0.375rem', flexWrap: 'wrap' }}>
+        <div className="admin-tab-group">
           {(['All', ...skillCategories] as const).map((cat) => {
             const active = activeCategory === cat;
             return (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                style={{
-                  padding: '0.3125rem 0.75rem',
-                  borderRadius: 'var(--radius-full)',
-                  fontSize: 'var(--text-xs)',
-                  fontWeight: active ? 600 : 500,
-                  letterSpacing: 'var(--tracking-tight)',
-                  border: `1px solid ${active ? 'rgba(124,77,255,0.4)' : 'rgba(255,255,255,0.07)'}`,
-                  background: active ? 'rgba(124,77,255,0.15)' : 'rgba(255,255,255,0.025)',
-                  color: active ? 'var(--color-accent-300)' : 'var(--color-faint)',
-                  cursor: 'pointer',
-                  transition: 'all 150ms ease',
-                }}
+                className={`admin-tab ${active ? 'is-active' : ''}`}
               >
-                {cat} {counts[cat] > 0 && <span style={{ opacity: 0.7 }}>{counts[cat]}</span>}
+                {cat}
+                {counts[cat] > 0 && <span className="admin-tab-count">{counts[cat]}</span>}
               </button>
             );
           })}
@@ -169,27 +155,12 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
 
       {/* ── Grid ─────────────────────────────────────────── */}
       {filtered.length === 0 ? (
-        <div
-          style={{
-            padding: '3rem 1.5rem',
-            textAlign: 'center',
-            background: 'var(--color-bg-elevated)',
-            border: '1px solid rgba(255,255,255,0.06)',
-            borderRadius: 'var(--radius-xl)',
-            color: 'var(--color-faint)',
-            fontSize: 'var(--text-sm)',
-          }}
-        >
+        <div className="admin-empty">
+          <div className="admin-empty-icon">⚡</div>
           {search ? `No skills match "${search}"` : items.length === 0 ? 'No skills yet. Create one to populate the public section.' : `No skills in ${activeCategory}.`}
         </div>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(14rem, 1fr))',
-            gap: '0.75rem',
-          }}
-        >
+        <div className="admin-grid-auto">
           <AnimatePresence mode="popLayout">
             {filtered.map((s, i) => (
               <SkillCard key={s.id} skill={s} onEdit={startEdit} onDelete={handleDelete} index={i} />

@@ -89,19 +89,16 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
   return (
     <div>
       {/* ── Header ──────────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+      <div className="admin-page-header">
         <div>
-          <h1 style={{ fontSize: 'var(--admin-text-page-title)', fontWeight: 700, color: 'var(--color-ink)', letterSpacing: 'var(--tracking-tight)' }}>
-            Experience
-          </h1>
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-faint)', marginTop: '0.25rem' }}>
+          <h1 className="admin-page-title">Experience</h1>
+          <p className="admin-page-subtitle">
             {items.length} {items.length === 1 ? 'role' : 'roles'} · empty falls back to profile.currentWork
           </p>
         </div>
         <button
           onClick={showForm ? resetForm : startCreate}
           className="admin-btn admin-btn-primary"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}
         >
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? 'Close' : 'New Role'}
@@ -118,29 +115,14 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             style={{ overflow: 'hidden', marginBottom: '1.5rem' }}
           >
-            <form
-              onSubmit={handleSubmit}
-              style={{
-                background: 'var(--color-bg-elevated)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                borderRadius: 'var(--radius-xl)',
-                padding: '1.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1rem',
-              }}
-            >
-              <h2 style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--color-ink)' }}>
+            <form onSubmit={handleSubmit} className="admin-form-panel">
+              <h2 className="admin-form-title">
                 {editingId ? 'Edit role' : 'New role'}
               </h2>
 
-              {error && (
-                <div role="alert" style={{ padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-md)', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: 'rgb(248,113,113)', fontSize: 'var(--text-sm)' }}>
-                  {error}
-                </div>
-              )}
+              {error && <div role="alert" className="admin-form-error">{error}</div>}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <div className="admin-grid-2">
                 <div>
                   <label htmlFor="exp-company" className="admin-label">Company *</label>
                   <input id="exp-company" required className="admin-input" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="Acme Corp" style={{ width: '100%', boxSizing: 'border-box' }} />
@@ -151,7 +133,7 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 0.8fr', gap: '0.75rem' }}>
+              <div className="admin-grid-4">
                 <div>
                   <label htmlFor="exp-start" className="admin-label">Start *</label>
                   <input id="exp-start" required className="admin-input" value={form.start_date} onChange={(e) => set('start_date', e.target.value)} placeholder="Jan 2022" style={{ width: '100%', boxSizing: 'border-box' }} />
@@ -163,7 +145,7 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                 <div>
                   <label htmlFor="exp-type" className="admin-label">Type</label>
                   <select id="exp-type" className="admin-input" value={form.type} onChange={(e) => set('type', e.target.value as EmploymentType)} style={{ width: '100%', boxSizing: 'border-box' }}>
-                    {TYPES.map((t) => <option key={t} value={t} style={{ background: 'var(--color-bg)' }}>{t}</option>)}
+                    {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
@@ -186,13 +168,13 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
               <TagInput label="Impact (rendered as bullets)" tags={form.impact} onChange={(t) => set('impact', t)} placeholder="Lead with the outcome" />
               <TagInput label="Achievements" tags={form.achievements} onChange={(t) => set('achievements', t)} placeholder="Add an achievement" variant="neutral" />
 
-              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: 'var(--text-sm)', color: 'var(--color-muted)', cursor: 'pointer' }}>
-                <input type="checkbox" checked={form.current} onChange={(e) => set('current', e.target.checked)} style={{ accentColor: 'var(--color-accent-500)' }} />
+              <label className="admin-checkbox-row">
+                <input type="checkbox" checked={form.current} onChange={(e) => set('current', e.target.checked)} />
                 Current role
               </label>
 
-              <div style={{ display: 'flex', gap: '0.625rem', paddingTop: '0.25rem' }}>
-                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary" style={{ minWidth: '8rem', justifyContent: 'center' }}>
+              <div className="admin-form-actions">
+                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
                   {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create role'}
                 </button>
                 <button type="button" onClick={resetForm} className="admin-btn">Cancel</button>
@@ -204,7 +186,8 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
 
       {/* ── Timeline list ──────────────────────────────────── */}
       {sorted.length === 0 ? (
-        <div style={{ padding: '3rem 1.5rem', textAlign: 'center', background: 'var(--color-bg-elevated)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 'var(--radius-xl)', color: 'var(--color-faint)', fontSize: 'var(--text-sm)' }}>
+        <div className="admin-empty">
+          <div className="admin-empty-icon">💼</div>
           No experience yet.
         </div>
       ) : (

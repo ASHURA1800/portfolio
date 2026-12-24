@@ -147,19 +147,16 @@ export default function CertificationsManager({ initial }: { initial: Certificat
   return (
     <div>
       {/* ── Header ───────────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+      <div className="admin-page-header">
         <div>
-          <h1 style={{ fontSize: 'var(--admin-text-page-title)', fontWeight: 700, color: 'var(--color-ink)', letterSpacing: 'var(--tracking-tight)' }}>
-            Certifications
-          </h1>
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-faint)', marginTop: '0.25rem' }}>
+          <h1 className="admin-page-title">Certifications</h1>
+          <p className="admin-page-subtitle">
             {items.length} {items.length === 1 ? 'entry' : 'entries'} · drives the public Certifications section
           </p>
         </div>
         <button
           onClick={showForm ? resetForm : startCreate}
           className="admin-btn admin-btn-primary"
-          style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}
         >
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? 'Close' : 'New Certification'}
