@@ -11,12 +11,6 @@ import { Checkbox } from '@/components/admin/ui/Checkbox';
 import { Button } from '@/components/admin/ui/Button';
 import { Alert } from '@/components/admin/ui/Alert';
 
-/**
- * Auth logic here is unchanged from the pre-5.2 LoginForm (see
- * PHASE_5.1_AUTH_AUDIT.md §5): same fetch call, same 429/non-2xx/network
- * error branches, same redirectTo allow-list check. Only the JSX and a
- * real (backend-verified) rememberMe field are new.
- */
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -29,7 +23,6 @@ export function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // Autofocus email on mount — real UX win, no behavioral change to auth.
   useEffect(() => {
     emailRef.current?.focus();
   }, []);
@@ -66,12 +59,10 @@ export function LoginForm() {
         return;
       }
 
-      // Validate redirectTo against open-redirect: must be a relative /admin path.
       const raw = searchParams.get('redirectTo') ?? '';
       const destination = raw.startsWith('/admin') && !raw.includes('//') ? raw : '/admin';
 
       setSuccess(true);
-      // Brief success state before navigating so the checkmark is visible.
       setTimeout(() => {
         router.push(destination);
         router.refresh();
@@ -83,12 +74,24 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5" aria-label="Sign in">
-      <div>
-        <h2 className="text-2xl font-bold text-[var(--color-ink)]" style={{ fontFamily: 'Poppins, sans-serif' }}>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6" aria-label="Sign in">
+      {/* Header */}
+      <div className="flex flex-col gap-2">
+        <h2 
+          className="text-3xl font-black" 
+          style={{ 
+            color: '#1a1a2e',
+            fontFamily: 'Poppins, sans-serif',
+          }}
+        >
           Trainer Login
         </h2>
-        <p className="text-sm text-[var(--color-faint)] mt-1">Enter your Pokédex to access the console</p>
+        <p 
+          className="text-sm" 
+          style={{ color: '#6c7791' }}
+        >
+          Enter your Pokédex to access the console
+        </p>
       </div>
 
       <AnimatePresence mode="wait">
@@ -110,7 +113,7 @@ export function LoginForm() {
         disabled={loading || success}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        placeholder="admin@example.com"
+        placeholder="trainer@pokemon.com"
       />
 
       <PasswordInput
@@ -134,7 +137,12 @@ export function LoginForm() {
         />
         <Link
           href="/admin/forgot-password"
-          className="text-xs text-[var(--color-accent-400)] hover:text-[var(--color-accent-300)] transition-colors"
+          className="text-sm font-semibold transition-colors"
+          style={{ 
+            color: '#e3350d',
+          }}
+          onMouseEnter={(e) => e.currentTarget.style.color = '#c42d0b'}
+          onMouseLeave={(e) => e.currentTarget.style.color = '#e3350d'}
         >
           Forgot password?
         </Link>
@@ -146,13 +154,13 @@ export function LoginForm() {
         fullWidth
         loading={loading}
         disabled={success}
-        icon={success ? undefined : <LogIn size={16} />}
+        icon={success ? undefined : <LogIn size={18} />}
       >
         {success ? (
           <motion.span
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-1.5"
+            className="inline-flex items-center gap-2"
           >
             ✓ Signed in
           </motion.span>
@@ -163,8 +171,19 @@ export function LoginForm() {
         )}
       </Button>
 
-      <p className="text-center text-xs text-[var(--color-faint)]">
-        Press <kbd className="px-1.5 py-0.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)]">Enter</kbd> to submit
+      <p className="text-center text-xs pt-2" style={{ color: '#9aa3b4' }}>
+        Press{' '}
+        <kbd 
+          className="px-2 py-1 rounded font-mono text-xs" 
+          style={{
+            background: 'rgba(255,255,255,0.8)',
+            border: '1px solid rgba(26,26,46,0.2)',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+          }}
+        >
+          Enter
+        </kbd>{' '}
+        to submit
       </p>
     </form>
   );

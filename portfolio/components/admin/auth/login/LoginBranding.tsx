@@ -5,114 +5,166 @@ export interface LoginBrandingProps {
   title: string;
 }
 
-const FEATURES = [
-  { icon: Sparkles, label: 'Curated project showcase, kept current in one place' },
-  { icon: Zap, label: 'Fast, focused admin — no bloat, just your content' },
-  { icon: ShieldCheck, label: 'Session-based auth with rate-limited, hardened endpoints' },
+const GYM_BADGES = [
+  { 
+    icon: Sparkles, 
+    label: 'Curated showcase',
+    description: 'Projects organized in one place',
+    badgeColor: '#ffcb05',
+    badgeShape: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)', // Diamond
+  },
+  { 
+    icon: Zap, 
+    label: 'Fast & focused',
+    description: 'No bloat, just your content',
+    badgeColor: '#e3350d',
+    badgeShape: 'circle(50% at 50% 50%)', // Circle
+  },
+  { 
+    icon: ShieldCheck, 
+    label: 'Hardened auth',
+    description: 'Rate-limited, secure endpoints',
+    badgeColor: '#3d7dca',
+    badgeShape: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)', // Pentagon
+  },
 ] as const;
 
 /**
- * Pokémon Trainer Card style branding panel.
- * Pokéball logo, Pokémon palette (red / blue / gold / grass green),
- * real profile name + title, and a short feature list.
+ * Enhanced Pokémon Trainer Card style branding panel.
+ * Features gym badges, better typography, and more visual depth.
  */
 export function LoginBranding({ name, title }: LoginBrandingProps) {
   const displayName = name.trim() || 'Portfolio Admin';
 
   return (
-    <div className="flex flex-col gap-8 max-w-md">
-      {/* Pokéball logo + name */}
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col gap-10">
+      {/* Header with Pokéball logo */}
+      <div className="flex items-center gap-5">
         <div
-          className="relative w-14 h-14 rounded-full shrink-0"
+          className="relative shrink-0"
           style={{
+            width: 72,
+            height: 72,
+            borderRadius: '50%',
             background:
               'linear-gradient(180deg, #e3350d 0% 44%, #17181c 44% 56%, #fff 56% 100%)',
-            border: '3px solid #1a1a2e',
+            border: '4px solid #1a1a2e',
             boxShadow:
-              '0 8px 20px rgba(227, 53, 13, 0.3), 0 0 0 4px #fff inset',
+              '0 12px 32px rgba(227, 53, 13, 0.4), 0 0 0 6px rgba(255,255,255,0.3) inset',
           }}
-          aria-hidden="true"
         >
           <div
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
-              width: 18,
-              height: 18,
+              width: 24,
+              height: 24,
               background:
                 'radial-gradient(circle at 42% 38%, #ffffff 0%, #ececec 62%, #cfcfcf 100%)',
-              border: '3px solid #1a1a2e',
-              boxShadow: '0 0 0 3px #fff inset',
+              border: '4px solid #1a1a2e',
+              boxShadow: '0 0 0 4px rgba(255,255,255,0.5) inset',
             }}
           />
         </div>
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           <span
-            className="text-[10px] font-black tracking-[0.25em] uppercase"
-            style={{ color: '#9aa3b4' }}
+            className="text-xs font-black tracking-[0.3em] uppercase"
+            style={{ color: '#6c7791' }}
           >
             Trainer Portal
           </span>
           <span
-            className="font-bold text-lg leading-tight"
-            style={{ color: '#2b3560', fontFamily: 'Poppins, sans-serif' }}
+            className="text-2xl font-black leading-tight"
+            style={{ 
+              color: '#1a1a2e', 
+              fontFamily: 'Poppins, sans-serif',
+              textShadow: '0 2px 4px rgba(0,0,0,0.1)',
+            }}
           >
             {displayName}
           </span>
         </div>
       </div>
 
-      {/* Heading */}
-      <div className="flex flex-col gap-3">
+      {/* Main heading */}
+      <div className="flex flex-col gap-4">
         <h1
-          className="text-4xl font-bold leading-tight"
-          style={{ color: '#2b3560', fontFamily: 'Poppins, sans-serif' }}
+          className="text-5xl font-black leading-[1.1]"
+          style={{ 
+            color: '#1a1a2e', 
+            fontFamily: 'Poppins, sans-serif',
+            textShadow: '0 4px 8px rgba(0,0,0,0.15)',
+          }}
         >
           Gotta manage
           <br />
-          <span style={{ color: '#e3350d' }}>&apos;em all.</span>
+          <span 
+            style={{ 
+              color: '#e3350d',
+              textShadow: '0 4px 12px rgba(227,53,13,0.3)',
+            }}
+          >
+            &apos;em all.
+          </span>
         </h1>
-        <p className="text-sm leading-relaxed" style={{ color: '#6c7791' }}>
+        <p 
+          className="text-base leading-relaxed" 
+          style={{ color: '#4a5568', maxWidth: 420 }}
+        >
           {title
             ? `${title} — sign in to update projects, skills, and everything else.`
             : 'Sign in to update projects, skills, and everything else.'}
         </p>
       </div>
 
-      {/* Feature chips */}
-      <ul className="flex flex-col gap-3">
-        {FEATURES.map(({ icon: Icon, label }, idx) => {
-          const chipColors = [
-            { bg: '#fce4e1', fg: '#b4250a', ring: 'rgba(227,53,13,0.2)' },
-            { bg: '#dcebf8', fg: '#2f5a9c', ring: 'rgba(61,125,202,0.2)' },
-            { bg: '#e6f0d7', fg: '#4c6a2c', ring: 'rgba(47,163,107,0.2)' },
-          ];
-          const c = chipColors[idx % chipColors.length];
-          return (
-            <li
-              key={label}
-              className="flex items-start gap-3 rounded-2xl px-4 py-3"
-              style={{ background: c.bg }}
+      {/* Gym badges (feature indicators) */}
+      <div className="flex flex-col gap-4">
+        {GYM_BADGES.map(({ icon: Icon, label, description, badgeColor, badgeShape }, idx) => (
+          <div
+            key={label}
+            className="flex items-start gap-4 rounded-2xl p-5 transition-all hover:scale-[1.02]"
+            style={{
+              background: 'rgba(255,255,255,0.85)',
+              backdropFilter: 'blur(12px)',
+              boxShadow: '0 4px 16px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.5) inset',
+            }}
+          >
+            {/* Gym badge icon */}
+            <div
+              className="relative shrink-0 flex items-center justify-center"
+              style={{
+                width: 56,
+                height: 56,
+                background: badgeColor,
+                clipPath: badgeShape,
+                boxShadow: `0 4px 12px ${badgeColor}66`,
+              }}
             >
-              <span
-                className="mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                style={{
-                  background: '#fff',
-                  boxShadow: `0 0 0 1px ${c.ring}`,
-                }}
+              <div
+                className="absolute inset-2 flex items-center justify-center rounded-full bg-white"
+                style={{ clipPath: badgeShape }}
               >
-                <Icon size={15} style={{ color: c.fg }} />
-              </span>
+                <Icon size={20} style={{ color: badgeColor }} strokeWidth={2.5} />
+              </div>
+            </div>
+            
+            {/* Text content */}
+            <div className="flex flex-col gap-1 pt-1">
               <span
-                className="text-sm leading-snug pt-1.5"
-                style={{ color: '#3b456a' }}
+                className="text-base font-bold"
+                style={{ color: '#1a1a2e' }}
               >
                 {label}
               </span>
-            </li>
-          );
-        })}
-      </ul>
+              <span
+                className="text-sm leading-snug"
+                style={{ color: '#6c7791' }}
+              >
+                {description}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
