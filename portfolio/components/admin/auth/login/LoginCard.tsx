@@ -8,8 +8,8 @@ export interface LoginCardProps {
 }
 
 /**
- * Ultra-polished trainer card style shell for the login form.
- * Features glassmorphism, subtle animations, and Pokemon-themed accents.
+ * Pokemon Gameboy-inspired login card.
+ * Features thick borders, clean structure, and authentic game UI feel.
  */
 export function LoginCard({ children }: LoginCardProps) {
   const reduceMotion = useReducedMotion();
@@ -19,68 +19,90 @@ export function LoginCard({ children }: LoginCardProps) {
       initial={reduceMotion ? false : 'hidden'}
       animate="show"
       variants={reduceMotion ? undefined : {
-        hidden: { opacity: 0, y: 20, scale: 0.95 },
-        show: { 
-          opacity: 1, 
-          y: 0, 
+        hidden: { opacity: 0, y: 24, scale: 0.96 },
+        show: {
+          opacity: 1,
+          y: 0,
           scale: 1,
-          transition: { 
-            duration: 0.6,
-            ease: [0.16, 1, 0.3, 1]
-          }
-        }
+          transition: {
+            duration: 0.5,
+            ease: [0.22, 1, 0.36, 1],
+          },
+        },
       }}
-      className="w-full max-w-md"
+      className="w-full max-w-[440px]"
     >
       <div
         className="relative rounded-3xl overflow-hidden"
         style={{
-          background: 'rgba(255, 255, 255, 0.95)',
-          backdropFilter: 'blur(24px)',
+          background: '#ffffff',
+          border: '4px solid #1a1a2e',
           boxShadow: `
-            0 24px 64px rgba(0, 0, 0, 0.15),
-            0 0 0 1px rgba(255, 255, 255, 0.6) inset,
-            0 -2px 0 rgba(255, 255, 255, 0.8) inset
+            0 24px 48px rgba(26, 26, 46, 0.2),
+            0 12px 24px rgba(26, 26, 46, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.8)
           `,
         }}
       >
-        {/* Top accent bar (Pokéball red) */}
-        <div
-          className="absolute top-0 left-0 right-0 h-1.5"
-          style={{
-            background: 'linear-gradient(90deg, #e3350d 0%, #ff4d2a 50%, #e3350d 100%)',
-          }}
-        />
-        
-        {/* Decorative corner badges */}
-        <div className="absolute top-6 right-6 opacity-10">
-          <svg width="40" height="40" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="45" fill="none" stroke="#e3350d" strokeWidth="3" />
-            <circle cx="50" cy="50" r="30" fill="none" stroke="#e3350d" strokeWidth="2" />
-            <circle cx="50" cy="50" r="15" fill="#e3350d" />
-          </svg>
+        {/* Top accent bar - Pokéball style red/white/blue */}
+        <div className="flex h-2">
+          <div
+            style={{
+              flex: 1,
+              background: 'linear-gradient(90deg, #e3350d 0%, #ff4d2a 100%)',
+            }}
+          />
+          <div
+            style={{
+              flex: 1,
+              background: 'linear-gradient(90deg, #f8f8f8 0%, #e8e8e8 100%)',
+            }}
+          />
+          <div
+            style={{
+              flex: 1,
+              background: 'linear-gradient(90deg, #3d7dca 0%, #2c6bb5 100%)',
+            }}
+          />
         </div>
-        
-        {/* Content */}
-        <div className="relative p-10">
+
+        {/* Pokéball decorative element in top-right corner */}
+        <div
+          className="absolute top-6 right-6"
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: '50%',
+            background: 'linear-gradient(180deg, #e3350d 0% 50%, #ffffff 50% 100%)',
+            border: '3px solid #1a1a2e',
+            boxShadow: '0 4px 12px rgba(227, 53, 13, 0.25)',
+          }}
+        >
+          <div
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 12,
+              height: 12,
+              borderRadius: '50%',
+              background: '#ffffff',
+              border: '3px solid #1a1a2e',
+            }}
+          />
+        </div>
+
+        {/* Content area */}
+        <div className="relative px-8 pt-8 pb-10">
           {children}
         </div>
 
-        {/* Bottom accent (subtle) */}
+        {/* Bottom border accent */}
         <div
-          className="absolute bottom-0 left-0 right-0 h-1 opacity-30"
           style={{
-            background: 'linear-gradient(90deg, transparent, #3d7dca, transparent)',
-          }}
-        />
-        
-        {/* Subtle pattern overlay */}
-        <div
-          className="absolute inset-0 opacity-[0.02] pointer-events-none"
-          style={{
-            backgroundImage: `
-              repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(227,53,13,0.3) 10px, rgba(227,53,13,0.3) 11px)
-            `,
+            height: 6,
+            background: 'linear-gradient(90deg, #ffcb05 0%, #e3350d 50%, #3d7dca 100%)',
           }}
         />
       </div>

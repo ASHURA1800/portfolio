@@ -7,19 +7,19 @@ export interface LoginLayoutProps {
 }
 
 /**
- * Enhanced Pokémon-themed login shell with better visual depth and hierarchy.
+ * Pokemon-themed login shell with clean visual hierarchy.
  */
 export function LoginLayout({ hero, children }: LoginLayoutProps) {
   return (
     <div className="relative min-h-screen flex overflow-hidden">
-      {/* Enhanced background with more visual elements */}
+      {/* Enhanced background with Pokemon elements */}
       <LoginBackground />
 
-      {/* Hero panel */}
+      {/* Hero panel (left side) */}
       {hero}
 
-      {/* Form panel */}
-      <div className="relative z-10 flex-1 flex items-center justify-center px-4 py-12 sm:px-8">
+      {/* Form panel (right side) */}
+      <div className="relative z-10 flex-1 flex items-center justify-center px-6 py-12 sm:px-8">
         {children}
       </div>
     </div>

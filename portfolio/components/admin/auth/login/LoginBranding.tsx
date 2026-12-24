@@ -1,3 +1,5 @@
+'use client';
+
 import { Sparkles, Zap, ShieldCheck } from 'lucide-react';
 
 export interface LoginBrandingProps {
@@ -6,78 +8,81 @@ export interface LoginBrandingProps {
 }
 
 const GYM_BADGES = [
-  { 
-    icon: Sparkles, 
+  {
+    icon: Sparkles,
     label: 'Curated showcase',
     description: 'Projects organized in one place',
-    badgeColor: '#ffcb05',
-    badgeShape: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)', // Diamond
+    color: '#ffcb05',
+    bgColor: 'rgba(255, 203, 5, 0.15)',
   },
-  { 
-    icon: Zap, 
+  {
+    icon: Zap,
     label: 'Fast & focused',
     description: 'No bloat, just your content',
-    badgeColor: '#e3350d',
-    badgeShape: 'circle(50% at 50% 50%)', // Circle
+    color: '#e3350d',
+    bgColor: 'rgba(227, 53, 13, 0.15)',
   },
-  { 
-    icon: ShieldCheck, 
+  {
+    icon: ShieldCheck,
     label: 'Hardened auth',
     description: 'Rate-limited, secure endpoints',
-    badgeColor: '#3d7dca',
-    badgeShape: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)', // Pentagon
+    color: '#3d7dca',
+    bgColor: 'rgba(61, 125, 202, 0.15)',
   },
 ] as const;
 
 /**
- * Ultra-polished Pokémon Trainer Card style branding panel.
- * Features gym badges, better typography, and more visual depth.
+ * Pokemon Trainer Card style branding panel.
+ * Clean, structured layout with bold borders and authentic game UI feel.
  */
 export function LoginBranding({ name, title }: LoginBrandingProps) {
   const displayName = name.trim() || 'Portfolio Admin';
 
   return (
-    <div className="flex flex-col gap-10 p-12">
+    <div className="flex flex-col gap-8 max-w-md">
       {/* Header with Pokéball logo */}
       <div className="flex items-center gap-5">
+        {/* Large Pokéball */}
         <div
           className="relative shrink-0"
           style={{
             width: 72,
             height: 72,
             borderRadius: '50%',
-            background:
-              'linear-gradient(180deg, #e3350d 0% 44%, #17181c 44% 56%, #fff 56% 100%)',
-            border: '4px solid #1a1a2e',
-            boxShadow:
-              '0 12px 32px rgba(227, 53, 13, 0.4), 0 0 0 6px rgba(255,255,255,0.3) inset',
+            background: 'linear-gradient(180deg, #e3350d 0% 48%, #1a1a2e 48% 52%, #ffffff 52% 100%)',
+            border: '5px solid #1a1a2e',
+            boxShadow: '0 8px 24px rgba(227, 53, 13, 0.3), inset 0 2px 4px rgba(255,255,255,0.3)',
           }}
         >
+          {/* Center button */}
           <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
-              width: 24,
-              height: 24,
-              background:
-                'radial-gradient(circle at 42% 38%, #ffffff 0%, #ececec 62%, #cfcfcf 100%)',
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              transform: 'translate(-50%, -50%)',
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              background: 'radial-gradient(circle at 40% 35%, #ffffff 0%, #e8e8e8 60%, #c8c8c8 100%)',
               border: '4px solid #1a1a2e',
-              boxShadow: '0 0 0 4px rgba(255,255,255,0.5) inset',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.2), inset 0 1px 2px rgba(255,255,255,0.8)',
             }}
           />
         </div>
+
         <div className="flex flex-col gap-1">
           <span
-            className="text-xs font-black tracking-[0.3em] uppercase"
-            style={{ color: '#6c7791' }}
+            className="text-xs font-black tracking-[0.25em] uppercase"
+            style={{ color: '#e3350d' }}
           >
             Trainer Portal
           </span>
           <span
-            className="text-2xl font-black leading-tight"
-            style={{ 
-              color: '#1a1a2e', 
+            className="text-xl font-black leading-tight"
+            style={{
+              color: '#1a1a2e',
               fontFamily: 'Poppins, sans-serif',
-              textShadow: '0 2px 4px rgba(0,0,0,0.1)',
             }}
           >
             {displayName}
@@ -85,30 +90,31 @@ export function LoginBranding({ name, title }: LoginBrandingProps) {
         </div>
       </div>
 
-      {/* Main heading */}
-      <div className="flex flex-col gap-4">
+      {/* Main heading with gradient text */}
+      <div className="flex flex-col gap-3">
         <h1
-          className="text-5xl font-black leading-[1.1]"
-          style={{ 
-            color: '#1a1a2e', 
+          className="text-4xl font-black leading-[1.15]"
+          style={{
+            color: '#1a1a2e',
             fontFamily: 'Poppins, sans-serif',
-            textShadow: '0 4px 8px rgba(0,0,0,0.15)',
           }}
         >
           Gotta manage
           <br />
-          <span 
-            style={{ 
-              color: '#e3350d',
-              textShadow: '0 4px 12px rgba(227,53,13,0.3)',
+          <span
+            style={{
+              background: 'linear-gradient(135deg, #e3350d 0%, #ffcb05 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
             }}
           >
             &apos;em all.
           </span>
         </h1>
-        <p 
-          className="text-base leading-relaxed" 
-          style={{ color: '#4a5568', maxWidth: 420 }}
+        <p
+          className="text-base leading-relaxed"
+          style={{ color: '#4a5568', maxWidth: 380 }}
         >
           {title
             ? `${title} — sign in to update projects, skills, and everything else.`
@@ -117,46 +123,40 @@ export function LoginBranding({ name, title }: LoginBrandingProps) {
       </div>
 
       {/* Gym badges (feature indicators) */}
-      <div className="flex flex-col gap-4">
-        {GYM_BADGES.map(({ icon: Icon, label, description, badgeColor, badgeShape }, idx) => (
+      <div className="flex flex-col gap-3">
+        {GYM_BADGES.map(({ icon: Icon, label, description, color, bgColor }) => (
           <div
             key={label}
-            className="flex items-start gap-4 rounded-2xl p-5 transition-all hover:scale-[1.02]"
+            className="flex items-start gap-4 rounded-xl p-4 transition-all hover:translate-x-1"
             style={{
-              background: 'rgba(255,255,255,0.85)',
-              backdropFilter: 'blur(12px)',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.08), 0 0 0 1px rgba(255,255,255,0.5) inset',
+              background: 'rgba(255, 255, 255, 0.9)',
+              border: '3px solid #1a1a2e',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
             }}
           >
-            {/* Gym badge icon */}
+            {/* Badge icon */}
             <div
-              className="relative shrink-0 flex items-center justify-center"
+              className="relative shrink-0 flex items-center justify-center rounded-lg"
               style={{
-                width: 56,
-                height: 56,
-                background: badgeColor,
-                clipPath: badgeShape,
-                boxShadow: `0 4px 12px ${badgeColor}66`,
+                width: 44,
+                height: 44,
+                background: bgColor,
+                border: `3px solid ${color}`,
               }}
             >
-              <div
-                className="absolute inset-2 flex items-center justify-center rounded-full bg-white"
-                style={{ clipPath: badgeShape }}
-              >
-                <Icon size={20} style={{ color: badgeColor }} strokeWidth={2.5} />
-              </div>
+              <Icon size={20} style={{ color }} strokeWidth={2.5} />
             </div>
-            
+
             {/* Text content */}
-            <div className="flex flex-col gap-1 pt-1">
+            <div className="flex flex-col gap-0.5 pt-1">
               <span
-                className="text-base font-bold"
+                className="text-sm font-bold"
                 style={{ color: '#1a1a2e' }}
               >
                 {label}
               </span>
               <span
-                className="text-sm leading-snug"
+                className="text-xs leading-snug"
                 style={{ color: '#6c7791' }}
               >
                 {description}
@@ -164,6 +164,34 @@ export function LoginBranding({ name, title }: LoginBrandingProps) {
             </div>
           </div>
         ))}
+      </div>
+
+      {/* Decorative bottom element */}
+      <div className="flex items-center gap-2 pt-2">
+        <div
+          style={{
+            flex: 1,
+            height: 4,
+            borderRadius: 2,
+            background: 'linear-gradient(90deg, #e3350d, #ffcb05, #3d7dca)',
+          }}
+        />
+        <div
+          style={{
+            width: 12,
+            height: 12,
+            borderRadius: '50%',
+            background: '#1a1a2e',
+          }}
+        />
+        <div
+          style={{
+            flex: 1,
+            height: 4,
+            borderRadius: 2,
+            background: 'linear-gradient(90deg, #3d7dca, #ffcb05, #e3350d)',
+          }}
+        />
       </div>
     </div>
   );

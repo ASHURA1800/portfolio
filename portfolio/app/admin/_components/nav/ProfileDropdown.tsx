@@ -166,6 +166,7 @@ export default function ProfileDropdown({ userEmail }: ProfileDropdownProps) {
                 href={href}
                 role="menuitem"
                 onClick={() => setOpen(false)}
+                className="menu-item-link"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -175,14 +176,6 @@ export default function ProfileDropdown({ userEmail }: ProfileDropdownProps) {
                   color: 'var(--color-muted)',
                   textDecoration: 'none',
                   transition: 'background 0.12s, color 0.12s',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(255,255,255,0.04)';
-                  (e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-ink)';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLAnchorElement).style.background = 'transparent';
-                  (e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-muted)';
                 }}
               >
                 <Icon size={14} style={{ color: 'var(--color-faint)' }} />

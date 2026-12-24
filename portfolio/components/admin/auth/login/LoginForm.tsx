@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { LogIn } from 'lucide-react';
+import { LogIn, Mail, Lock } from 'lucide-react';
 import { Input } from '@/components/admin/ui/Input';
 import { PasswordInput } from '@/components/admin/ui/PasswordInput';
 import { Checkbox } from '@/components/admin/ui/Checkbox';
@@ -75,24 +75,61 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-6" aria-label="Sign in">
-      {/* Header */}
-      <div className="flex flex-col gap-2">
-        <h2 
-          className="text-3xl font-black" 
-          style={{ 
-            color: '#1a1a2e',
-            fontFamily: 'Poppins, sans-serif',
-          }}
-        >
-          Trainer Login
-        </h2>
-        <p 
-          className="text-sm" 
+      {/* Header with Pokéball accent */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          {/* Small Pokéball icon */}
+          <div
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              background: 'linear-gradient(180deg, #e3350d 0% 50%, #ffffff 50% 100%)',
+              border: '3px solid #1a1a2e',
+              position: 'relative',
+              flexShrink: 0,
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                transform: 'translate(-50%, -50%)',
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: '#ffffff',
+                border: '2px solid #1a1a2e',
+              }}
+            />
+          </div>
+          <h2
+            className="text-2xl font-black tracking-tight"
+            style={{
+              color: '#1a1a2e',
+              fontFamily: 'Poppins, sans-serif',
+            }}
+          >
+            Trainer Login
+          </h2>
+        </div>
+        <p
+          className="text-sm pl-11"
           style={{ color: '#6c7791' }}
         >
-          Enter your Pokédex to access the console
+          Enter your credentials to access the Pokédex
         </p>
       </div>
+
+      {/* Divider */}
+      <div
+        style={{
+          height: 2,
+          background: 'linear-gradient(90deg, transparent, rgba(26, 26, 46, 0.1), transparent)',
+          margin: '4px 0',
+        }}
+      />
 
       <AnimatePresence mode="wait">
         {error && (
@@ -102,31 +139,53 @@ export function LoginForm() {
         )}
       </AnimatePresence>
 
-      <Input
-        ref={emailRef}
-        id="email"
-        label="Email"
-        type="email"
-        name="email"
-        required
-        autoComplete="email"
-        disabled={loading || success}
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        placeholder="trainer@pokemon.com"
-      />
+      {/* Email field with icon */}
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor="email"
+          className="text-sm font-semibold flex items-center gap-2"
+          style={{ color: '#1a1a2e' }}
+        >
+          <Mail size={14} style={{ color: '#e3350d' }} />
+          Email
+        </label>
+        <Input
+          ref={emailRef}
+          id="email"
+          type="email"
+          name="email"
+          required
+          autoComplete="email"
+          disabled={loading || success}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="trainer@pokemon.com"
+          className="!border-2 !border-[#1a1a2e]/20 !rounded-lg !h-12 !text-base focus:!border-[#e3350d] focus:!ring-2 focus:!ring-[#e3350d]/20"
+        />
+      </div>
 
-      <PasswordInput
-        id="password"
-        label="Password"
-        name="password"
-        required
-        autoComplete="current-password"
-        disabled={loading || success}
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="••••••••"
-      />
+      {/* Password field with icon */}
+      <div className="flex flex-col gap-2">
+        <label
+          htmlFor="password"
+          className="text-sm font-semibold flex items-center gap-2"
+          style={{ color: '#1a1a2e' }}
+        >
+          <Lock size={14} style={{ color: '#3d7dca' }} />
+          Password
+        </label>
+        <PasswordInput
+          id="password"
+          name="password"
+          required
+          autoComplete="current-password"
+          disabled={loading || success}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="••••••••"
+          className="!border-2 !border-[#1a1a2e]/20 !rounded-lg !h-12 !text-base focus:!border-[#3d7dca] focus:!ring-2 focus:!ring-[#3d7dca]/20"
+        />
+      </div>
 
       <div className="flex items-center justify-between">
         <Checkbox
@@ -137,17 +196,13 @@ export function LoginForm() {
         />
         <Link
           href="/admin/forgot-password"
-          className="text-sm font-semibold transition-colors"
-          style={{ 
-            color: '#e3350d',
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.color = '#c42d0b'}
-          onMouseLeave={(e) => e.currentTarget.style.color = '#e3350d'}
+          className="text-sm font-semibold transition-colors text-[#3d7dca] hover:text-[#2c6bb5]"
         >
           Forgot password?
         </Link>
       </div>
 
+      {/* Submit button with Pokéball styling */}
       <Button
         type="submit"
         variant="primary"
@@ -155,6 +210,13 @@ export function LoginForm() {
         loading={loading}
         disabled={success}
         icon={success ? undefined : <LogIn size={18} />}
+        className="!h-12 !text-base !font-bold !rounded-lg !border-2 !border-[#1a1a2e]"
+        style={{
+          background: success
+            ? 'linear-gradient(180deg, #2fa36b 0%, #268a58 100%)'
+            : 'linear-gradient(180deg, #e3350d 0%, #c42d0b 100%)',
+          boxShadow: '0 4px 12px rgba(227, 53, 13, 0.3), inset 0 1px 0 rgba(255,255,255,0.2)',
+        }}
       >
         {success ? (
           <motion.span
@@ -171,14 +233,15 @@ export function LoginForm() {
         )}
       </Button>
 
+      {/* Footer hint */}
       <p className="text-center text-xs pt-2" style={{ color: '#9aa3b4' }}>
         Press{' '}
-        <kbd 
-          className="px-2 py-1 rounded font-mono text-xs" 
+        <kbd
+          className="px-2 py-1 rounded font-mono text-xs"
           style={{
-            background: 'rgba(255,255,255,0.8)',
-            border: '1px solid rgba(26,26,46,0.2)',
-            boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+            background: '#f6f8fa',
+            border: '2px solid #1a1a2e',
+            boxShadow: '0 2px 0 #1a1a2e',
           }}
         >
           Enter
