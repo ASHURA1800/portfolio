@@ -30,14 +30,14 @@ const GYM_BADGES = [
 ] as const;
 
 /**
- * Enhanced Pokémon Trainer Card style branding panel.
+ * Ultra-polished Pokémon Trainer Card style branding panel.
  * Features gym badges, better typography, and more visual depth.
  */
 export function LoginBranding({ name, title }: LoginBrandingProps) {
   const displayName = name.trim() || 'Portfolio Admin';
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-10 p-12">
       {/* Header with Pokéball logo */}
       <div className="flex items-center gap-5">
         <div
