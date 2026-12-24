@@ -36,23 +36,83 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
       initial="hidden"
       animate="show"
       exit="exit"
-      className="pkmn-card"
+      style={{
+        background: '#fffef7',
+        border: '3px solid #1a1a2e',
+        borderRadius: '16px',
+        padding: '20px',
+        position: 'relative',
+        overflow: 'hidden',
+        boxShadow: '6px 6px 0 rgba(26, 26, 46, 0.2)',
+        transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+      }}
     >
+      {/* Top accent stripe (like Pokemon card) */}
+      <div style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: '6px',
+        background: 'linear-gradient(90deg, var(--pkmn-red), var(--pkmn-gold), var(--pkmn-blue))',
+      }} />
+
       {/* Header with skill icon and actions */}
-      <div className="pkmn-card-header">
-        <div className="flex items-center gap-2 min-w-0">
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: '16px',
+        paddingBottom: '12px',
+        borderBottom: '2px dashed rgba(26, 26, 46, 0.15)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
           {skill.icon && (
-            <span className="text-xl flex-shrink-0">{skill.icon}</span>
+            <div style={{
+              width: '40px',
+              height: '40px',
+              borderRadius: '50%',
+              background: 'linear-gradient(135deg, var(--pkmn-red) 0%, var(--pkmn-fire) 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '20px',
+              border: '2px solid #1a1a2e',
+              flexShrink: 0,
+            }}>
+              {skill.icon}
+            </div>
           )}
-          <h3 className="pkmn-stat-name truncate m-0">
+          <h3 style={{
+            fontFamily: 'Poppins, sans-serif',
+            fontSize: '16px',
+            fontWeight: 700,
+            color: '#1a1a2e',
+            margin: 0,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}>
             {skill.name}
           </h3>
         </div>
-        <div className="flex gap-1 flex-shrink-0">
+        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
           <button
             type="button"
             onClick={() => onEdit(skill)}
-            className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              border: '2px solid #1a1a2e',
+              background: 'linear-gradient(135deg, var(--pkmn-blue), var(--pkmn-water))',
+              color: '#fff',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'transform 0.15s ease',
+            }}
             aria-label="Edit skill"
             title="Edit"
           >
@@ -61,10 +121,21 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
           <button
             type="button"
             onClick={() => onDelete(skill)}
-            className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost"
+            style={{
+              width: '32px',
+              height: '32px',
+              borderRadius: '8px',
+              border: '2px solid #1a1a2e',
+              background: 'linear-gradient(135deg, var(--pkmn-red), var(--pkmn-fire))',
+              color: '#fff',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transition: 'transform 0.15s ease',
+            }}
             aria-label="Delete skill"
             title="Delete"
-            style={{ color: 'var(--pkmn-fire)' }}
           >
             <Trash2 size={14} />
           </button>
@@ -72,29 +143,101 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
       </div>
 
       {/* Category badge */}
-      <div className="mb-3">
-        <span className={`pkmn-type ${typeClass}`}>
+      <div style={{ marginBottom: '16px' }}>
+        <span style={{
+          display: 'inline-block',
+          padding: '4px 12px',
+          borderRadius: '999px',
+          fontSize: '11px',
+          fontWeight: 700,
+          textTransform: 'uppercase',
+          letterSpacing: '0.05em',
+          border: '2px solid #1a1a2e',
+          background: typeClass.includes('electric') ? 'var(--pkmn-electric)' : 
+                     typeClass.includes('fire') ? 'var(--pkmn-fire)' :
+                     typeClass.includes('water') ? 'var(--pkmn-water)' :
+                     typeClass.includes('steel') ? 'var(--pkmn-steel)' :
+                     typeClass.includes('grass') ? 'var(--pkmn-grass)' :
+                     typeClass.includes('fairy') ? 'var(--pkmn-fairy)' :
+                     'var(--pkmn-normal)',
+          color: typeClass.includes('electric') || typeClass.includes('ground') ? '#1a1a2e' : '#fff',
+        }}>
           {skill.category}
         </span>
       </div>
 
       {/* HP Bar for proficiency */}
-      <div className="pkmn-hp-bar">
-        <span className="pkmn-hp-label">LVL</span>
-        <div className="pkmn-hp-track">
+      <div style={{ marginBottom: '12px' }}>
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: '6px',
+        }}>
+          <span style={{
+            fontSize: '10px',
+            fontWeight: 700,
+            color: '#1a1a2e',
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+          }}>
+            Proficiency
+          </span>
+          <span style={{
+            fontSize: '14px',
+            fontWeight: 700,
+            color: '#1a1a2e',
+            fontFamily: 'Poppins, sans-serif',
+          }}>
+            {proficiency}%
+          </span>
+        </div>
+        <div style={{
+          height: '12px',
+          background: 'rgba(26, 26, 46, 0.1)',
+          borderRadius: '999px',
+          border: '2px solid #1a1a2e',
+          overflow: 'hidden',
+        }}>
           <div 
-            className={`pkmn-hp-fill ${hpClass}`}
-            style={{ width: `${proficiency}%` }}
+            style={{
+              height: '100%',
+              width: `${proficiency}%`,
+              borderRadius: '999px',
+              background: proficiency >= 70 
+                ? 'linear-gradient(90deg, var(--pkmn-grass), #90d878)' 
+                : proficiency >= 40 
+                  ? 'linear-gradient(90deg, var(--pkmn-electric), #f8e078)' 
+                  : 'linear-gradient(90deg, var(--pkmn-fire), #f8a878)',
+              transition: 'width 0.4s ease',
+            }}
           />
         </div>
-        <span className="pkmn-hp-value">{proficiency}</span>
       </div>
 
       {/* Years experience */}
       {skill.years && (
-        <div className="pkmn-stat-row">
-          <span className="pkmn-stat-name">EXP</span>
-          <span className="text-sm font-semibold text-[var(--pkmn-border)]">
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '8px 0',
+          borderTop: '1px dashed rgba(26, 26, 46, 0.1)',
+        }}>
+          <span style={{
+            fontSize: '10px',
+            fontWeight: 700,
+            color: '#6c7791',
+            textTransform: 'uppercase',
+            letterSpacing: '0.1em',
+          }}>
+            Experience
+          </span>
+          <span style={{
+            fontSize: '13px',
+            fontWeight: 600,
+            color: '#1a1a2e',
+          }}>
             {skill.years}
           </span>
         </div>
@@ -102,7 +245,16 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
 
       {/* Context */}
       {skill.context && (
-        <p className="text-xs text-[rgba(26,26,46,0.6)] mt-2 leading-relaxed line-clamp-2">
+        <p style={{
+          fontSize: '12px',
+          color: 'rgba(26, 26, 46, 0.6)',
+          marginTop: '8px',
+          lineHeight: 1.5,
+          overflow: 'hidden',
+          display: '-webkit-box',
+          WebkitLineClamp: 2,
+          WebkitBoxOrient: 'vertical',
+        }}>
           {skill.context}
         </p>
       )}
