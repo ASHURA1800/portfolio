@@ -159,7 +159,7 @@ export function LoginForm() {
           disabled={loading || success}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="trainer@pokemon.com"
+          placeholder="your@email.com"
           className="!border-2 !border-[#1a1a2e]/20 !rounded-lg !h-12 !text-base focus:!border-[#e3350d] focus:!ring-2 focus:!ring-[#e3350d]/20"
         />
       </div>
