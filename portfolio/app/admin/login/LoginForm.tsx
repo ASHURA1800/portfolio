@@ -231,7 +231,7 @@ export function LoginForm() {
                 }}
                 onFocus={(e) => (e.target.style.borderColor = '#e3350d')}
                 onBlur={(e) => (e.target.style.borderColor = 'rgba(43, 53, 96, 0.2)')}
-                placeholder="trainer@pokemon.dev"
+                placeholder="your@email.com"
               />
             </div>
 
