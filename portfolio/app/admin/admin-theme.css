@@ -125,36 +125,37 @@ input[type='search'] {
 /* OVERRIDE GLOBAL --color-* VARIABLES FOR ADMIN PANEL                     */
 /* Maps all --color-* variables to Pokémon colors so existing admin       */
 /* components automatically use the new theme.                            */
+/* Using !important to override Tailwind @theme defaults.                 */
 /* ====================================================================== */
 .admin-shell {
-  --color-bg: #f0f4f8;
-  --color-bg-elevated: #e2eef7;
-  --color-surface: var(--card);
-  --color-surface-hover: #f6f8fa;
-  --color-card: var(--card);
-  --color-overlay: #f0f4f8;
+  --color-bg: #f0f4f8 !important;
+  --color-bg-elevated: #e2eef7 !important;
+  --color-surface: #fffef7 !important;
+  --color-surface-hover: #f6f8fa !important;
+  --color-card: #fffef7 !important;
+  --color-overlay: #f0f4f8 !important;
 
-  --color-border: rgba(43, 53, 96, 0.1);
-  --color-border-hover: rgba(43, 53, 96, 0.2);
-  --color-border-strong: rgba(43, 53, 96, 0.3);
+  --color-border: rgba(43, 53, 96, 0.1) !important;
+  --color-border-hover: rgba(43, 53, 96, 0.2) !important;
+  --color-border-strong: rgba(43, 53, 96, 0.3) !important;
 
-  --color-ink: var(--ink);
-  --color-muted: #6c7791;
-  --color-faint: #9aa3b4;
-  --color-disabled: #c7c9d4;
+  --color-ink: #1a1a2e !important;
+  --color-muted: #6c7791 !important;
+  --color-faint: #9aa3b4 !important;
+  --color-disabled: #c7c9d4 !important;
 
-  --color-accent-500: var(--red);
-  --color-accent-400: var(--red-dark);
-  --color-accent-600: #c42d0b;
+  --color-accent-500: #e3350d !important;
+  --color-accent-400: #b4250a !important;
+  --color-accent-600: #c42d0b !important;
 
-  --color-success: #2fa36b;
-  --color-success-bg: rgba(47, 163, 107, 0.12);
-  --color-error: var(--red);
-  --color-error-bg: rgba(227, 53, 13, 0.12);
-  --color-warning: var(--gold);
-  --color-warning-bg: rgba(255, 203, 5, 0.2);
+  --color-success: #2fa36b !important;
+  --color-success-bg: rgba(47, 163, 107, 0.12) !important;
+  --color-error: #e3350d !important;
+  --color-error-bg: rgba(227, 53, 13, 0.12) !important;
+  --color-warning: #ffcb05 !important;
+  --color-warning-bg: rgba(255, 203, 5, 0.2) !important;
 
-  --shadow-glow-accent: 0 0 0 1px rgba(227, 53, 13, 0.3), 0 8px 40px rgba(227, 53, 13, 0.15);
+  --shadow-glow-accent: 0 0 0 1px rgba(227, 53, 13, 0.3), 0 8px 40px rgba(227, 53, 13, 0.15) !important;
 }
 
 /* ====================================================================== */

@@ -17,6 +17,18 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
   const proficiency = skill.proficiency;
   const hpClass = proficiency >= 70 ? 'pkmn-hp-fill--high' : proficiency >= 40 ? 'pkmn-hp-fill--mid' : 'pkmn-hp-fill--low';
 
+  // Map categories to Pokemon types for visual variety
+  const typeMap: Record<string, string> = {
+    'Frontend': 'pkmn-type--electric',
+    'Backend': 'pkmn-type--fire',
+    'Database': 'pkmn-type--water',
+    'DevOps': 'pkmn-type--steel',
+    'Mobile': 'pkmn-type--grass',
+    'Design': 'pkmn-type--fairy',
+    'Other': 'pkmn-type--normal',
+  };
+  const typeClass = typeMap[skill.category] || 'pkmn-type--normal';
+
   return (
     <motion.div
       layout
@@ -28,24 +40,15 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
     >
       {/* Header with skill icon and actions */}
       <div className="pkmn-card-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+        <div className="flex items-center gap-2 min-w-0">
           {skill.icon && (
-            <span style={{ fontSize: '1.25rem', flexShrink: 0 }}>{skill.icon}</span>
+            <span className="text-xl flex-shrink-0">{skill.icon}</span>
           )}
-          <h3 style={{ 
-            fontFamily: 'Poppins, sans-serif', 
-            fontWeight: 600, 
-            fontSize: '0.9375rem',
-            color: 'var(--pkmn-border)',
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            margin: 0
-          }}>
+          <h3 className="pkmn-stat-name truncate m-0">
             {skill.name}
           </h3>
         </div>
-        <div style={{ display: 'flex', gap: '0.25rem', flexShrink: 0 }}>
+        <div className="flex gap-1 flex-shrink-0">
           <button
             type="button"
             onClick={() => onEdit(skill)}
@@ -69,8 +72,8 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
       </div>
 
       {/* Category badge */}
-      <div style={{ marginBottom: '0.75rem' }}>
-        <span className="pkmn-type pkmn-type--electric">
+      <div className="mb-3">
+        <span className={`pkmn-type ${typeClass}`}>
           {skill.category}
         </span>
       </div>
@@ -89,16 +92,9 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
 
       {/* Years experience */}
       {skill.years && (
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'space-between',
-          marginTop: '0.75rem',
-          paddingTop: '0.75rem',
-          borderTop: '1px dashed rgba(26, 26, 46, 0.1)'
-        }}>
-          <span style={{ fontSize: '0.75rem', color: 'rgba(26, 26, 46, 0.5)' }}>Experience</span>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--pkmn-border)' }}>
+        <div className="pkmn-stat-row">
+          <span className="pkmn-stat-name">EXP</span>
+          <span className="text-sm font-semibold text-[var(--pkmn-border)]">
             {skill.years}
           </span>
         </div>
@@ -106,16 +102,7 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
 
       {/* Context */}
       {skill.context && (
-        <p style={{ 
-          fontSize: '0.75rem', 
-          color: 'rgba(26, 26, 46, 0.6)',
-          marginTop: '0.5rem',
-          lineHeight: 1.4,
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden'
-        }}>
+        <p className="text-xs text-[rgba(26,26,46,0.6)] mt-2 leading-relaxed line-clamp-2">
           {skill.context}
         </p>
       )}
