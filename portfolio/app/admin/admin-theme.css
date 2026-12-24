@@ -4,7 +4,18 @@
 /* visual experience across the entire portfolio.                       */
 /* ==================================================================== */
 
-@import "../pokemon-theme.css";
+/* Pokemon theme variables (inlined to avoid @import issues) */
+:root {
+  --red: #e3350d;
+  --red-dark: #b4250a;
+  --ink: #1a1a2e;
+  --band: #212121;
+  --card: #fffef7;
+  --card-line: #2b2b3a;
+  --gold: #ffcb05;
+  --blue: #3d7dca;
+  --grass-mid: #a8e07a;
+}
 
 /* Reset native OS-level search-field decorations */
 input[type='search']::-webkit-search-decoration,
