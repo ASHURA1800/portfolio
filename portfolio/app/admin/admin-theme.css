@@ -1158,3 +1158,574 @@ input[type='search'] {
     transform: none !important;
   }
 }
+
+/* ====================================================================== */
+/* POKÉMON GAME UI SYSTEM                                                  */
+/* Inspired by Game Boy / Pokémon game interfaces with thick borders,      */
+/* type-based colors, and authentic Pokemon visual language               */
+/* ====================================================================== */
+
+/* ── Pokemon Type Colors ─────────────────────────────────────────────── */
+:root {
+  --pkmn-fire: #f08030;
+  --pkmn-water: #6890f0;
+  --pkmn-grass: #78c850;
+  --pkmn-electric: #f8d030;
+  --pkmn-psychic: #f85888;
+  --pkmn-ice: #98d8d8;
+  --pkmn-dragon: #7038f8;
+  --pkmn-dark: #705848;
+  --pkmn-fairy: #ee99ac;
+  --pkmn-fighting: #c03028;
+  --pkmn-poison: #a040a0;
+  --pkmn-ground: #e0c068;
+  --pkmn-flying: #a890f0;
+  --pkmn-bug: #a8b820;
+  --pkmn-rock: #b8a038;
+  --pkmn-ghost: #705898;
+  --pkmn-steel: #b8b8d0;
+  --pkmn-normal: #a8a878;
+  
+  /* Pokemon UI colors */
+  --pkmn-gold: #ffcb05;
+  --pkmn-blue: #3d7dca;
+  --pkmn-red: #e3350d;
+  --pkmn-border: #1a1a2e;
+}
+
+/* ── Game Boy Style Card (thick black border, white background) ──────── */
+.pkmn-card {
+  background: #fffef7;
+  border: 3px solid var(--pkmn-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 4px 4px 0 rgba(26, 26, 46, 0.15);
+}
+.pkmn-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 rgba(26, 26, 46, 0.2);
+}
+
+/* Card header with Pokemon-style stripe */
+.pkmn-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 2px dashed rgba(26, 26, 46, 0.15);
+}
+
+/* ── Pokedex Entry Style ─────────────────────────────────────────────── */
+.pkmn-dex-entry {
+  background: #fffef7;
+  border: 3px solid var(--pkmn-border);
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 4px 4px 0 rgba(26, 26, 46, 0.15);
+}
+.pkmn-dex-entry:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 rgba(26, 26, 46, 0.2);
+}
+
+/* Dex number badge (top-left) */
+.pkmn-dex-number {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: var(--pkmn-border);
+  color: #fffef7;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  letter-spacing: 0.05em;
+  z-index: 2;
+}
+
+/* Featured star badge */
+.pkmn-featured {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  background: linear-gradient(135deg, var(--pkmn-gold), #f5a623);
+  color: var(--pkmn-border);
+  font-size: 0.625rem;
+  font-weight: 700;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 2px solid var(--pkmn-border);
+  z-index: 2;
+}
+
+/* ── Type Badges (Pokemon type pills) ────────────────────────────────── */
+.pkmn-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 2px solid var(--pkmn-border);
+  color: var(--pkmn-border);
+}
+.pkmn-type--fire { background: var(--pkmn-fire); color: #fff; }
+.pkmn-type--water { background: var(--pkmn-water); color: #fff; }
+.pkmn-type--grass { background: var(--pkmn-grass); color: #fff; }
+.pkmn-type--electric { background: var(--pkmn-electric); color: var(--pkmn-border); }
+.pkmn-type--psychic { background: var(--pkmn-psychic); color: #fff; }
+.pkmn-type--ice { background: var(--pkmn-ice); color: var(--pkmn-border); }
+.pkmn-type--dragon { background: var(--pkmn-dragon); color: #fff; }
+.pkmn-type--dark { background: var(--pkmn-dark); color: #fff; }
+.pkmn-type--fairy { background: var(--pkmn-fairy); color: var(--pkmn-border); }
+.pkmn-type--fighting { background: var(--pkmn-fighting); color: #fff; }
+.pkmn-type--poison { background: var(--pkmn-poison); color: #fff; }
+.pkmn-type--ground { background: var(--pkmn-ground); color: var(--pkmn-border); }
+.pkmn-type--flying { background: var(--pkmn-flying); color: #fff; }
+.pkmn-type--bug { background: var(--pkmn-bug); color: var(--pkmn-border); }
+.pkmn-type--rock { background: var(--pkmn-rock); color: var(--pkmn-border); }
+.pkmn-type--ghost { background: var(--pkmn-ghost); color: #fff; }
+.pkmn-type--steel { background: var(--pkmn-steel); color: var(--pkmn-border); }
+.pkmn-type--normal { background: var(--pkmn-normal); color: var(--pkmn-border); }
+
+/* ── HP Bar (for skill proficiency) ─────────────────────────────────── */
+.pkmn-hp-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pkmn-hp-label {
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--pkmn-border);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pkmn-hp-track {
+  flex: 1;
+  height: 8px;
+  background: rgba(26, 26, 46, 0.1);
+  border-radius: 999px;
+  border: 1px solid rgba(26, 26, 46, 0.2);
+  overflow: hidden;
+}
+.pkmn-hp-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+.pkmn-hp-fill--high { background: linear-gradient(90deg, var(--pkmn-grass), #90d878); }
+.pkmn-hp-fill--mid { background: linear-gradient(90deg, var(--pkmn-electric), #f8e078); }
+.pkmn-hp-fill--low { background: linear-gradient(90deg, var(--pkmn-fire), #f8a878); }
+.pkmn-hp-value {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--pkmn-border);
+  font-variant-numeric: tabular-nums;
+  min-width: 2rem;
+  text-align: right;
+}
+
+/* ── Gym Badge (for certifications) ─────────────────────────────────── */
+.pkmn-gym-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--pkmn-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, #fffef7, #f0ece0);
+  box-shadow: inset 0 2px 4px rgba(26, 26, 46, 0.1), 2px 2px 0 rgba(26, 26, 46, 0.15);
+  flex-shrink: 0;
+}
+
+/* ── Trainer Card Timeline (for experience) ─────────────────────────── */
+.pkmn-timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+.pkmn-timeline::before {
+  content: '';
+  position: absolute;
+  left: 0.75rem;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--pkmn-red), var(--pkmn-blue), var(--pkmn-gold));
+  border-radius: 999px;
+}
+.pkmn-timeline-item {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+.pkmn-timeline-item:last-child {
+  padding-bottom: 0;
+}
+.pkmn-timeline-marker {
+  position: absolute;
+  left: -1.625rem;
+  top: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 3px solid var(--pkmn-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  box-shadow: 2px 2px 0 rgba(26, 26, 46, 0.15);
+}
+.pkmn-timeline-marker--current {
+  background: linear-gradient(135deg, var(--pkmn-red), var(--pkmn-fire));
+  color: #fff;
+  animation: pkmn-pulse 2s ease-in-out infinite;
+}
+.pkmn-timeline-marker--past {
+  background: linear-gradient(135deg, var(--pkmn-blue), var(--pkmn-water));
+  color: #fff;
+}
+.pkmn-timeline-marker--future {
+  background: var(--pkmn-steel);
+  color: var(--pkmn-border);
+}
+
+@keyframes pkmn-pulse {
+  0%, 100% { box-shadow: 2px 2px 0 rgba(26, 26, 46, 0.15), 0 0 0 0 rgba(227, 53, 13, 0.4); }
+  50% { box-shadow: 2px 2px 0 rgba(26, 26, 46, 0.15), 0 0 0 8px rgba(227, 53, 13, 0); }
+}
+
+/* ── Pokemon Game Button ─────────────────────────────────────────────── */
+.pkmn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border: 3px solid var(--pkmn-border);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 3px 3px 0 var(--pkmn-border);
+}
+.pkmn-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--pkmn-border);
+}
+.pkmn-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--pkmn-border);
+}
+.pkmn-btn--primary {
+  background: linear-gradient(135deg, var(--pkmn-red), var(--pkmn-fire));
+  color: #fff;
+}
+.pkmn-btn--secondary {
+  background: linear-gradient(135deg, var(--pkmn-blue), var(--pkmn-water));
+  color: #fff;
+}
+.pkmn-btn--gold {
+  background: linear-gradient(135deg, var(--pkmn-gold), #f5a623);
+  color: var(--pkmn-border);
+}
+.pkmn-btn--ghost {
+  background: #fffef7;
+  color: var(--pkmn-border);
+}
+.pkmn-btn--sm {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  border-width: 2px;
+  box-shadow: 2px 2px 0 var(--pkmn-border);
+}
+.pkmn-btn--icon {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+/* ── Pokemon Game Input ──────────────────────────────────────────────── */
+.pkmn-input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border: 2px solid var(--pkmn-border);
+  border-radius: 0.5rem;
+  background: #fffef7;
+  color: var(--pkmn-border);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-sizing: border-box;
+}
+.pkmn-input:focus {
+  outline: none;
+  border-color: var(--pkmn-red);
+  box-shadow: 0 0 0 3px rgba(227, 53, 13, 0.2);
+}
+.pkmn-input::placeholder {
+  color: rgba(26, 26, 46, 0.4);
+}
+
+/* ── Pokemon Game Label ──────────────────────────────────────────────── */
+.pkmn-label {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--pkmn-border);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.375rem;
+}
+
+/* ── Pokemon Stat Row ────────────────────────────────────────────────── */
+.pkmn-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px dashed rgba(26, 26, 46, 0.1);
+}
+.pkmn-stat-row:last-child {
+  border-bottom: none;
+}
+.pkmn-stat-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pkmn-border);
+  min-width: 4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Pokeball Decorative Element ─────────────────────────────────────── */
+.pkmn-pokeball-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--pkmn-border);
+  background: linear-gradient(180deg, var(--pkmn-red) 50%, #fff 50%);
+  position: relative;
+  display: inline-block;
+}
+.pkmn-pokeball-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--pkmn-border);
+}
+
+/* ── Pokemon Section Header ──────────────────────────────────────────── */
+.pkmn-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.pkmn-section-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--pkmn-border);
+}
+.pkmn-section-badge {
+  background: var(--pkmn-border);
+  color: #fffef7;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+}
+
+/* ── Pokemon Chip (tech stack tags) ──────────────────────────────────── */
+.pkmn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, rgba(227, 53, 13, 0.1), rgba(61, 125, 202, 0.1));
+  color: var(--pkmn-border);
+  border: 1px solid rgba(26, 26, 46, 0.2);
+}
+
+/* ── Pokemon Image Frame ─────────────────────────────────────────────── */
+.pkmn-image-frame {
+  border: 3px solid var(--pkmn-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e8f1e0, #dcebf8);
+  position: relative;
+}
+.pkmn-image-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pkmn-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  color: rgba(26, 26, 46, 0.4);
+  font-size: 0.75rem;
+}
+
+/* ── Pokemon Action Buttons Row ──────────────────────────────────────── */
+.pkmn-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* ── Pokemon Empty State ─────────────────────────────────────────────── */
+.pkmn-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: #fffef7;
+  border: 3px dashed rgba(26, 26, 46, 0.2);
+  border-radius: 1rem;
+}
+.pkmn-empty-icon {
+  font-size: 3rem;
+  margin-bottom: 0.75rem;
+}
+.pkmn-empty-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--pkmn-border);
+  margin-bottom: 0.25rem;
+}
+.pkmn-empty-desc {
+  font-size: 0.875rem;
+  color: rgba(26, 26, 46, 0.6);
+}
+
+/* ── Pokemon Search Bar ──────────────────────────────────────────────── */
+.pkmn-search {
+  position: relative;
+  max-width: 16rem;
+}
+.pkmn-search input {
+  padding-left: 2.5rem;
+}
+.pkmn-search-icon {
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(26, 26, 46, 0.4);
+  pointer-events: none;
+}
+
+/* ── Pokemon Filter Tabs ─────────────────────────────────────────────── */
+.pkmn-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pkmn-tab {
+  padding: 0.375rem 0.875rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 2px solid rgba(26, 26, 46, 0.2);
+  background: #fffef7;
+  color: rgba(26, 26, 46, 0.6);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.pkmn-tab:hover {
+  border-color: var(--pkmn-border);
+  color: var(--pkmn-border);
+}
+.pkmn-tab.is-active {
+  background: var(--pkmn-border);
+  border-color: var(--pkmn-border);
+  color: #fffef7;
+}
+.pkmn-tab-count {
+  font-size: 0.625rem;
+  font-weight: 700;
+  opacity: 0.7;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.0625rem 0.375rem;
+  border-radius: 999px;
+}
+.pkmn-tab:not(.is-active) .pkmn-tab-count {
+  background: rgba(26, 26, 46, 0.1);
+}
+
+/* ── Pokemon Form Panel ──────────────────────────────────────────────── */
+.pkmn-form {
+  background: #fffef7;
+  border: 3px solid var(--pkmn-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 4px 4px 0 rgba(26, 26, 46, 0.15);
+}
+.pkmn-form-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pkmn-border);
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px dashed rgba(26, 26, 46, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ── Pokemon Grid Layout ─────────────────────────────────────────────── */
+.pkmn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 640px) {
+  .pkmn-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Reduced Motion ──────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .pkmn-card,
+  .pkmn-dex-entry,
+  .pkmn-btn,
+  .pkmn-input {
+    transition: none !important;
+  }
+  .pkmn-card:hover,
+  .pkmn-dex-entry:hover {
+    transform: none !important;
+  }
+  .pkmn-timeline-marker--current {
+    animation: none !important;
+  }
+}

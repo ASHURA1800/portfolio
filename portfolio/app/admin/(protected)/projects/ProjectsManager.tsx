@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import type { Project, ProjectStatus, ProjectMetric } from '@/types';
-import { CrudPage, CrudHeader, CrudEmptyState } from '@/components/admin/crud';
-import { Button } from '@/components/admin/ui/Button';
+import { CrudPage } from '@/components/admin/crud';
 import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
 import { ProjectsToolbar, ProjectsGrid, ProjectForm, type FormState } from '@/components/admin/projects';
 import { adminFetch, SessionExpiredError, RequestTimeoutError } from '@/lib/admin/admin-fetch';
+import { Plus, X } from 'lucide-react';
 
 const EMPTY_FORM: FormState = {
   title: '', slug: '', description: '', problem: '', solution: '', long_description: '',
@@ -174,15 +174,21 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
 
   return (
     <CrudPage>
-      <CrudHeader
-        title="Projects"
-        description={`${items.length} ${items.length === 1 ? 'project' : 'projects'} · drives the public Projects section & case studies`}
-        actions={
-          <Button variant="primary" onClick={showForm ? resetForm : startCreate}>
-            {showForm ? 'Close' : '+ New Project'}
-          </Button>
-        }
-      />
+      {/* Pokemon-styled header */}
+      <div className="pkmn-section-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span className="pkmn-pokeball-icon" />
+          <h1 className="pkmn-section-title">Projects</h1>
+          <span className="pkmn-section-badge">{items.length}</span>
+        </div>
+        <button
+          onClick={showForm ? resetForm : startCreate}
+          className="pkmn-btn pkmn-btn--primary"
+        >
+          {showForm ? <X size={16} /> : <Plus size={16} />}
+          {showForm ? 'Close' : 'New Project'}
+        </button>
+      </div>
 
       <ProjectsToolbar
         search={search}
@@ -210,17 +216,23 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
       />
 
       {items.length === 0 ? (
-        <CrudEmptyState
-          title="No projects yet"
-          description="Create one to populate the public section."
-          action={
-            <Button variant="primary" onClick={startCreate}>
-              + New Project
-            </Button>
-          }
-        />
+        <div className="pkmn-empty">
+          <div className="pkmn-empty-icon">📁</div>
+          <div className="pkmn-empty-title">No projects yet</div>
+          <div className="pkmn-empty-desc">Create one to populate the public section.</div>
+          <div style={{ marginTop: '1rem' }}>
+            <button onClick={startCreate} className="pkmn-btn pkmn-btn--primary">
+              <Plus size={16} />
+              New Project
+            </button>
+          </div>
+        </div>
       ) : visibleItems.length === 0 ? (
-        <CrudEmptyState title="No matches" description="Try a different search or filter." />
+        <div className="pkmn-empty">
+          <div className="pkmn-empty-icon">🔍</div>
+          <div className="pkmn-empty-title">No matches</div>
+          <div className="pkmn-empty-desc">Try a different search or filter.</div>
+        </div>
       ) : (
         <ProjectsGrid
           projects={visibleItems}

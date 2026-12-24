@@ -146,19 +146,18 @@ export default function CertificationsManager({ initial }: { initial: Certificat
 
   return (
     <div>
-      {/* ── Header ───────────────────────────────────────── */}
-      <div className="admin-page-header">
-        <div>
-          <h1 className="admin-page-title">Certifications</h1>
-          <p className="admin-page-subtitle">
-            {items.length} {items.length === 1 ? 'entry' : 'entries'} · drives the public Certifications section
-          </p>
+      {/* ── Header (Pokemon styled) ─────────────────────── */}
+      <div className="pkmn-section-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span className="pkmn-pokeball-icon" />
+          <h1 className="pkmn-section-title">Certifications</h1>
+          <span className="pkmn-section-badge">{items.length}</span>
         </div>
         <button
           onClick={showForm ? resetForm : startCreate}
-          className="admin-btn admin-btn-primary"
+          className="pkmn-btn pkmn-btn--primary"
         >
-          {showForm ? <X size={14} /> : <Plus size={14} />}
+          {showForm ? <X size={16} /> : <Plus size={16} />}
           {showForm ? 'Close' : 'New Certification'}
         </button>
       </div>

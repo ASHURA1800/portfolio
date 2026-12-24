@@ -1,8 +1,6 @@
 import type { Project } from '@/types';
-import { CrudGrid, CrudList } from '@/components/admin/crud';
 import { ProjectCard } from './ProjectCard';
 import { ProjectActions } from './ProjectActions';
-import { Badge } from '@/components/admin/ui/Badge';
 
 export interface ProjectsGridProps {
   projects: Project[];
@@ -12,19 +10,19 @@ export interface ProjectsGridProps {
   onToggleFeatured: (p: Project) => void;
 }
 
-const STATUS_TONE: Record<Project['status'], 'success' | 'warning' | 'neutral' | 'info'> = {
-  live: 'success',
-  'in-progress': 'warning',
-  archived: 'neutral',
-  concept: 'info',
+const STATUS_COLORS: Record<Project['status'], string> = {
+  live: 'pkmn-type--grass',
+  'in-progress': 'pkmn-type--electric',
+  archived: 'pkmn-type--normal',
+  concept: 'pkmn-type--psychic',
 };
 
 /** Card/list toggle for the projects collection — same data, two layouts.
- *  Reuses the shared CrudGrid/CrudList framework rather than a bespoke grid. */
+ *  Uses Pokemon-themed styling for both views. */
 export function ProjectsGrid({ projects, view, onEdit, onDelete, onToggleFeatured }: ProjectsGridProps) {
   if (view === 'grid') {
     return (
-      <CrudGrid cols={3}>
+      <div className="pkmn-grid">
         {projects.map((p) => (
           <ProjectCard
             key={p.id}
@@ -34,38 +32,56 @@ export function ProjectsGrid({ projects, view, onEdit, onDelete, onToggleFeature
             onToggleFeatured={() => onToggleFeatured(p)}
           />
         ))}
-      </CrudGrid>
+      </div>
     );
   }
 
   return (
-    <CrudList>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
       {projects.map((p) => (
-        <li key={p.id} className="flex items-center gap-4 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-lg)] p-4">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <span className="text-[var(--color-ink)] font-medium truncate min-w-0 flex-1">{p.title}</span>
-              <Badge tone={STATUS_TONE[p.status]} size="sm">
-                {p.status}
-              </Badge>
-              {p.featured && (
-                <Badge tone="info" size="sm">
-                  Featured
-                </Badge>
-              )}
+        <div key={p.id} className="pkmn-card" style={{ padding: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span style={{ 
+                  fontFamily: 'Poppins, sans-serif',
+                  fontWeight: 600,
+                  color: 'var(--pkmn-border)',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis'
+                }}>
+                  {p.title}
+                </span>
+                <span className={`pkmn-type ${STATUS_COLORS[p.status]}`} style={{ fontSize: '0.625rem', padding: '0.125rem 0.5rem' }}>
+                  {p.status}
+                </span>
+                {p.featured && (
+                  <span className="pkmn-type pkmn-type--electric" style={{ fontSize: '0.625rem', padding: '0.125rem 0.5rem' }}>
+                    ★ Featured
+                  </span>
+                )}
+              </div>
+              <div style={{ 
+                fontSize: '0.75rem', 
+                color: 'rgba(26, 26, 46, 0.5)', 
+                marginTop: '0.25rem',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}>
+                {p.category ?? 'Uncategorised'} {p.year ? `· ${p.year}` : ''} {p.slug ? `· /${p.slug}` : ''}
+              </div>
             </div>
-            <div className="text-[var(--color-faint)] text-sm truncate">
-              {p.category ?? 'Uncategorised'} {p.year ? `· ${p.year}` : ''} {p.slug ? `· /${p.slug}` : ''}
-            </div>
+            <ProjectActions
+              featured={p.featured}
+              onToggleFeatured={() => onToggleFeatured(p)}
+              onEdit={() => onEdit(p)}
+              onDelete={() => onDelete(p)}
+            />
           </div>
-          <ProjectActions
-            featured={p.featured}
-            onToggleFeatured={() => onToggleFeatured(p)}
-            onEdit={() => onEdit(p)}
-            onDelete={() => onDelete(p)}
-          />
-        </li>
+        </div>
       ))}
-    </CrudList>
+    </div>
   );
 }

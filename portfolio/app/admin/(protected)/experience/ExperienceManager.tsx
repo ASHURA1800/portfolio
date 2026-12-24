@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Experience, EmploymentType } from '@/types';
-import { ExperienceCard } from '@/components/admin/experience/ExperienceCard';
 import { TagInput } from '@/components/admin/shared/TagInput';
 
 const TYPES: EmploymentType[] = ['full-time', 'part-time', 'contract', 'internship', 'freelance'];
@@ -88,19 +87,18 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
 
   return (
     <div>
-      {/* ── Header ──────────────────────────────────────── */}
-      <div className="admin-page-header">
-        <div>
-          <h1 className="admin-page-title">Experience</h1>
-          <p className="admin-page-subtitle">
-            {items.length} {items.length === 1 ? 'role' : 'roles'} · empty falls back to profile.currentWork
-          </p>
+      {/* ── Header (Pokemon styled) ──────────────────── */}
+      <div className="pkmn-section-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <span className="pkmn-pokeball-icon" />
+          <h1 className="pkmn-section-title">Experience</h1>
+          <span className="pkmn-section-badge">{items.length}</span>
         </div>
         <button
           onClick={showForm ? resetForm : startCreate}
-          className="admin-btn admin-btn-primary"
+          className="pkmn-btn pkmn-btn--primary"
         >
-          {showForm ? <X size={14} /> : <Plus size={14} />}
+          {showForm ? <X size={16} /> : <Plus size={16} />}
           {showForm ? 'Close' : 'New Role'}
         </button>
       </div>
@@ -115,90 +113,169 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             style={{ overflow: 'hidden', marginBottom: '1.5rem' }}
           >
-            <form onSubmit={handleSubmit} className="admin-form-panel">
-              <h2 className="admin-form-title">
-                {editingId ? 'Edit role' : 'New role'}
+            <form onSubmit={handleSubmit} className="pkmn-form">
+              <h2 className="pkmn-form-title">
+                <span className="pkmn-pokeball-icon" style={{ width: 18, height: 18 }} />
+                {editingId ? 'Edit Role' : 'New Role'}
               </h2>
 
-              {error && <div role="alert" className="admin-form-error">{error}</div>}
+              {error && (
+                <div role="alert" style={{
+                  padding: '0.75rem 1rem',
+                  borderRadius: '0.5rem',
+                  background: 'rgba(240, 128, 48, 0.1)',
+                  border: '2px solid var(--pkmn-fire)',
+                  color: 'var(--pkmn-fire)',
+                  fontSize: '0.875rem',
+                  fontWeight: 500,
+                  marginBottom: '1rem'
+                }}>
+                  {error}
+                </div>
+              )}
 
-              <div className="admin-grid-2">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
                 <div>
-                  <label htmlFor="exp-company" className="admin-label">Company *</label>
-                  <input id="exp-company" required className="admin-input" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="Acme Corp" style={{ width: '100%', boxSizing: 'border-box' }} />
+                  <label htmlFor="exp-company" className="pkmn-label">Company *</label>
+                  <input id="exp-company" required className="pkmn-input" value={form.company} onChange={(e) => set('company', e.target.value)} placeholder="Acme Corp" />
                 </div>
                 <div>
-                  <label htmlFor="exp-role" className="admin-label">Role *</label>
-                  <input id="exp-role" required className="admin-input" value={form.role} onChange={(e) => set('role', e.target.value)} placeholder="Senior Engineer" style={{ width: '100%', boxSizing: 'border-box' }} />
-                </div>
-              </div>
-
-              <div className="admin-grid-4">
-                <div>
-                  <label htmlFor="exp-start" className="admin-label">Start *</label>
-                  <input id="exp-start" required className="admin-input" value={form.start_date} onChange={(e) => set('start_date', e.target.value)} placeholder="Jan 2022" style={{ width: '100%', boxSizing: 'border-box' }} />
+                  <label htmlFor="exp-role" className="pkmn-label">Role *</label>
+                  <input id="exp-role" required className="pkmn-input" value={form.role} onChange={(e) => set('role', e.target.value)} placeholder="Senior Engineer" />
                 </div>
                 <div>
-                  <label htmlFor="exp-end" className="admin-label">End</label>
-                  <input id="exp-end" className="admin-input" value={form.end_date} onChange={(e) => set('end_date', e.target.value)} placeholder="(blank if current)" style={{ width: '100%', boxSizing: 'border-box' }} />
+                  <label htmlFor="exp-start" className="pkmn-label">Start *</label>
+                  <input id="exp-start" required className="pkmn-input" value={form.start_date} onChange={(e) => set('start_date', e.target.value)} placeholder="Jan 2022" />
                 </div>
                 <div>
-                  <label htmlFor="exp-type" className="admin-label">Type</label>
-                  <select id="exp-type" className="admin-input" value={form.type} onChange={(e) => set('type', e.target.value as EmploymentType)} style={{ width: '100%', boxSizing: 'border-box' }}>
+                  <label htmlFor="exp-end" className="pkmn-label">End</label>
+                  <input id="exp-end" className="pkmn-input" value={form.end_date} onChange={(e) => set('end_date', e.target.value)} placeholder="(blank if current)" />
+                </div>
+                <div>
+                  <label htmlFor="exp-type" className="pkmn-label">Type</label>
+                  <select id="exp-type" className="pkmn-input" value={form.type} onChange={(e) => set('type', e.target.value as EmploymentType)}>
                     {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label htmlFor="exp-order" className="admin-label">Order</label>
-                  <input id="exp-order" type="number" className="admin-input" value={form.order_index} onChange={(e) => set('order_index', Number(e.target.value))} style={{ width: '100%', boxSizing: 'border-box' }} />
+                  <label htmlFor="exp-order" className="pkmn-label">Order</label>
+                  <input id="exp-order" type="number" className="pkmn-input" value={form.order_index} onChange={(e) => set('order_index', Number(e.target.value))} />
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="exp-location" className="admin-label">Location</label>
-                <input id="exp-location" className="admin-input" value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="Reykjavík, IS" style={{ width: '100%', boxSizing: 'border-box' }} />
+              <div style={{ marginTop: '1rem' }}>
+                <label htmlFor="exp-location" className="pkmn-label">Location</label>
+                <input id="exp-location" className="pkmn-input" value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="Reykjavík, IS" />
               </div>
 
-              <div>
-                <label htmlFor="exp-desc" className="admin-label">Description</label>
-                <textarea id="exp-desc" rows={2} className="admin-input" value={form.description} onChange={(e) => set('description', e.target.value)} style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical' }} />
+              <div style={{ marginTop: '1rem' }}>
+                <label htmlFor="exp-desc" className="pkmn-label">Description</label>
+                <textarea id="exp-desc" rows={2} className="pkmn-input" value={form.description} onChange={(e) => set('description', e.target.value)} style={{ resize: 'vertical' }} />
               </div>
 
-              <TagInput label="Tech stack" tags={form.tech_stack} onChange={(t) => set('tech_stack', t)} placeholder="Add a technology" variant="cyan" />
-              <TagInput label="Impact (rendered as bullets)" tags={form.impact} onChange={(t) => set('impact', t)} placeholder="Lead with the outcome" />
-              <TagInput label="Achievements" tags={form.achievements} onChange={(t) => set('achievements', t)} placeholder="Add an achievement" variant="neutral" />
+              <div style={{ marginTop: '1rem' }}>
+                <TagInput label="Tech stack" tags={form.tech_stack} onChange={(t) => set('tech_stack', t)} placeholder="Add a technology" variant="cyan" />
+              </div>
+              <div style={{ marginTop: '1rem' }}>
+                <TagInput label="Impact (rendered as bullets)" tags={form.impact} onChange={(t) => set('impact', t)} placeholder="Lead with the outcome" />
+              </div>
+              <div style={{ marginTop: '1rem' }}>
+                <TagInput label="Achievements" tags={form.achievements} onChange={(t) => set('achievements', t)} placeholder="Add an achievement" variant="neutral" />
+              </div>
 
-              <label className="admin-checkbox-row">
-                <input type="checkbox" checked={form.current} onChange={(e) => set('current', e.target.checked)} />
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: 'var(--pkmn-border)', marginTop: '1rem', cursor: 'pointer' }}>
+                <input type="checkbox" checked={form.current} onChange={(e) => set('current', e.target.checked)} style={{ accentColor: 'var(--pkmn-red)', width: '1rem', height: '1rem' }} />
                 Current role
               </label>
 
-              <div className="admin-form-actions">
-                <button type="submit" disabled={saving} className="admin-btn admin-btn-primary">
+              <div style={{ display: 'flex', gap: '0.625rem', marginTop: '1rem' }}>
+                <button type="submit" disabled={saving} className="pkmn-btn pkmn-btn--primary">
                   {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create role'}
                 </button>
-                <button type="button" onClick={resetForm} className="admin-btn">Cancel</button>
+                <button type="button" onClick={resetForm} className="pkmn-btn pkmn-btn--ghost">Cancel</button>
               </div>
             </form>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* ── Timeline list ──────────────────────────────────── */}
+      {/* ── Timeline list (Pokemon trainer journey) ──────────────────── */}
       {sorted.length === 0 ? (
-        <div className="admin-empty">
-          <div className="admin-empty-icon">💼</div>
-          No experience yet.
+        <div className="pkmn-empty">
+          <div className="pkmn-empty-icon">💼</div>
+          <div className="pkmn-empty-title">No experience yet</div>
+          <div className="pkmn-empty-desc">Create one to populate your trainer journey.</div>
         </div>
       ) : (
-        <div>
-          {sorted.map((x, i) => (
-            <ExperienceCard
-              key={x.id} item={x}
-              onEdit={startEdit} onDelete={handleDelete}
-              isLast={i === sorted.length - 1} index={i}
-            />
-          ))}
+        <div className="pkmn-timeline">
+          {sorted.map((x, i) => {
+            const markerClass = x.current ? 'pkmn-timeline-marker--current' : 'pkmn-timeline-marker--past';
+            return (
+              <div key={x.id} className="pkmn-timeline-item">
+                <div className={`pkmn-timeline-marker ${markerClass}`}>
+                  {x.current ? '⚡' : i + 1}
+                </div>
+                <div className="pkmn-card" style={{ padding: '1rem' }}>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: '0.75rem', color: 'rgba(26, 26, 46, 0.5)' }}>
+                          {x.start_date} — {x.current ? 'Present' : x.end_date || '—'}
+                        </span>
+                        {x.current && <span className="pkmn-type pkmn-type--grass">Current</span>}
+                        <span className="pkmn-type pkmn-type--normal">{x.type}</span>
+                      </div>
+                      <h3 style={{ fontFamily: 'Poppins, sans-serif', fontSize: '1rem', fontWeight: 600, color: 'var(--pkmn-border)', margin: '0.25rem 0 0' }}>{x.role}</h3>
+                      <p style={{ fontSize: '0.875rem', color: 'rgba(26, 26, 46, 0.6)', margin: 0 }}>
+                        {x.company}{x.location ? ` · ${x.location}` : ''}
+                      </p>
+                    </div>
+                    <div style={{ display: 'flex', gap: '0.25rem', flexShrink: 0 }}>
+                      <button onClick={() => startEdit(x)} className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost" aria-label="Edit">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+                        </svg>
+                      </button>
+                      <button onClick={() => handleDelete(x)} className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost" aria-label="Delete" style={{ color: 'var(--pkmn-fire)' }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  {x.description && <p style={{ fontSize: '0.875rem', color: 'rgba(26, 26, 46, 0.7)', marginTop: '0.75rem', lineHeight: 1.5 }}>{x.description}</p>}
+
+                  {x.impact?.length > 0 && (
+                    <ul style={{ marginTop: '0.75rem', paddingLeft: '1rem', listStyle: 'none' }}>
+                      {x.impact.map((line, i) => (
+                        <li key={i} style={{ fontSize: '0.75rem', color: 'rgba(26, 26, 46, 0.6)', display: 'flex', alignItems: 'flex-start', gap: '0.375rem', marginBottom: '0.25rem' }}>
+                          <span style={{ color: 'var(--pkmn-red)', flexShrink: 0 }}>▶</span>
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {x.tech_stack?.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px dashed rgba(26, 26, 46, 0.1)' }}>
+                      {x.tech_stack.map((t) => <span key={t} className="pkmn-chip">{t}</span>)}
+                    </div>
+                  )}
+
+                  {x.achievements?.length > 0 && (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: '0.5rem' }}>
+                      {x.achievements.map((a) => (
+                        <span key={a} className="pkmn-type pkmn-type--electric" style={{ fontSize: '0.625rem' }}>
+                          🏆 {a}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>
