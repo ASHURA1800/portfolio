@@ -7,11 +7,8 @@ import Link from "next/link";
 import DOMPurify from "isomorphic-dompurify";
 import { getProfile } from "@/lib/content";
 
-// Revalidate every 60 seconds (ISR) instead of force-dynamic.
-// Published posts change infrequently; admins see live content via the API.
 export const revalidate = 60;
 
-// Pre-render all published slugs at build time; on-demand ISR handles new ones.
 export async function generateStaticParams() {
   try {
     const slugs = await db
@@ -20,12 +17,10 @@ export async function generateStaticParams() {
       .where(eq(blogs.published, true));
     return slugs.map((s) => ({ slug: s.slug }));
   } catch {
-    // Build succeeds even when DATABASE_URL is absent during CI
     return [];
   }
 }
 
-// Dynamic SEO metadata
 export async function generateMetadata({
   params,
 }: {
@@ -95,80 +90,83 @@ export default async function BlogPostPage({
         day: "numeric",
       })
     : "";
+  const author = profile.name || profile.username;
 
   return (
-    <main id="main-content" className="min-h-screen bg-bg text-ink">
-      <div className="max-w-3xl mx-auto px-6 md:px-8 py-24">
-        {/* Back nav */}
+    <main id="main-content" className="min-h-screen bg-[#eef6e9] text-[#1a1a2e]">
+      <div className="mx-auto max-w-3xl px-6 py-20 md:px-8 md:py-24">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors mb-12 group"
+          className="group mb-10 inline-flex items-center gap-2 rounded-xl bg-[#fffef7] px-4 py-2.5 text-sm font-semibold text-[#2b3560] shadow-[0_6px_16px_rgba(31,45,71,0.08)] transition-colors hover:bg-white"
         >
-          <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" />
+          <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-1" />
           All articles
         </Link>
 
-        {/* Header */}
-        <header className="mb-10">
-          <div className="flex flex-wrap items-center gap-3 mb-6 text-xs">
-            {article.tags?.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex items-center gap-1 text-accent-400 font-medium uppercase tracking-[0.12em]"
-              >
-                <Tag size={10} />
-                {tag}
-              </span>
-            ))}
-            {article.read_time && (
-              <span className="flex items-center gap-1 text-faint">
-                <Clock size={11} />
-                {article.read_time}
-              </span>
+        <article className="rounded-3xl border-2 border-[#1a1a2e]/10 bg-[#fffef7] p-6 shadow-[0_14px_36px_rgba(31,45,71,0.08)] md:p-10">
+          <header className="mb-8">
+            <div className="mb-5 flex flex-wrap items-center gap-2 text-xs">
+              {article.tags?.map((tag) => (
+                <span
+                  key={tag}
+                  className="inline-flex items-center gap-1 rounded-full border-2 border-[#1a1a2e] bg-[#3d7dca] px-2.5 py-0.5 font-extrabold uppercase tracking-[0.1em] text-white"
+                >
+                  <Tag size={10} />
+                  {tag}
+                </span>
+              ))}
+              {article.read_time && (
+                <span className="flex items-center gap-1 text-[#9aa3b4]">
+                  <Clock size={11} />
+                  {article.read_time}
+                </span>
+              )}
+            </div>
+
+            <h1 className="mb-4 text-4xl font-bold leading-[1.1] tracking-tight text-[#2b3560] md:text-5xl" style={{ fontFamily: "Poppins, sans-serif" }}>
+              {article.title}
+            </h1>
+
+            {article.excerpt && (
+              <p className="mb-7 text-xl leading-relaxed text-[#58627a]">{article.excerpt}</p>
             )}
-          </div>
 
-          <h1 className="text-4xl md:text-5xl font-medium text-ink leading-[1.1] tracking-tight mb-5">
-            {article.title}
-          </h1>
+            {article.thumbnail && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={article.thumbnail}
+                alt={article.title}
+                className="mb-8 w-full rounded-2xl border-2 border-[#1a1a2e]/10 object-cover"
+              />
+            )}
 
-          {article.excerpt && (
-            <p className="text-xl text-muted leading-relaxed mb-8">{article.excerpt}</p>
-          )}
-
-          {(() => {
-            const author = profile.name || profile.username;
-            return (
-              <div className="flex items-center gap-3 pt-6 border-t border-border">
-                {author && (
-                  <div className="w-9 h-9 rounded-full bg-accent-500 flex items-center justify-center text-white font-medium text-sm">
-                    {author.charAt(0).toUpperCase()}
-                  </div>
-                )}
+            {author && (
+              <div className="flex items-center gap-3 border-t-2 border-dashed border-[#1a1a2e]/10 pt-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#1a1a2e] bg-[#e3350d] text-sm font-bold text-white">
+                  {author.charAt(0).toUpperCase()}
+                </div>
                 <div>
-                  {author && <div className="text-sm font-medium text-ink">{author}</div>}
-                  {dateStr && <div className="text-xs text-faint">{dateStr}</div>}
+                  <div className="text-sm font-semibold text-[#2b3560]">{author}</div>
+                  {dateStr && <div className="text-xs text-[#9aa3b4]">{dateStr}</div>}
                 </div>
               </div>
-            );
-          })()}
-        </header>
+            )}
+          </header>
 
-        {/* Content */}
-        {article.content && (
-          <div
-            className="prose-light"
-            dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content) }}
-          />
-        )}
+          {article.content && (
+            <div
+              className="pdx-prose"
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content) }}
+            />
+          )}
+        </article>
 
-        {/* Footer */}
-        <div className="mt-16 pt-8 border-t border-border">
+        <div className="mt-8">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm text-accent-400 hover:text-accent-300 transition-colors group"
+            className="group inline-flex items-center gap-2 rounded-xl bg-[#fffef7] px-4 py-2.5 text-sm font-semibold text-[#2b3560] shadow-[0_6px_16px_rgba(31,45,71,0.08)] transition-colors hover:bg-white"
           >
-            <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" />
+            <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-1" />
             Back to all articles
           </Link>
         </div>

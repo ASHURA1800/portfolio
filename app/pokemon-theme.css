@@ -14,7 +14,7 @@
   --grass-mid: #a8e07a;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body {
   height: 100%;
@@ -684,3 +684,46 @@ html, body {
 @media (max-width: 560px) {
   .pokeball { width: 150px; height: 150px; }
 }
+/* ── Pokémon subpage article content (blog posts) ─────────── */
+.pdx-prose { color: #3b456a; font-size: 1rem; line-height: 1.75; }
+.pdx-prose h1, .pdx-prose h2, .pdx-prose h3, .pdx-prose h4 {
+  font-family: "Poppins", sans-serif;
+  color: #2b3560;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.75rem 0 0.75rem;
+}
+.pdx-prose h2 { font-size: 1.5rem; }
+.pdx-prose h3 { font-size: 1.25rem; }
+.pdx-prose p { margin: 0 0 1rem; }
+.pdx-prose a { color: #2fa36b; font-weight: 600; text-decoration: underline; }
+.pdx-prose ul, .pdx-prose ol { margin: 0 0 1rem 1.25rem; padding-left: 0.5rem; }
+.pdx-prose ul { list-style: disc; }
+.pdx-prose ol { list-style: decimal; }
+.pdx-prose li { margin-bottom: 0.35rem; }
+.pdx-prose blockquote {
+  border-left: 4px solid #ffcb05;
+  background: #fff9e0;
+  border-radius: 0 12px 12px 0;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  color: #58627a;
+}
+.pdx-prose code {
+  background: #eef2f6;
+  border-radius: 6px;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.9em;
+  color: #b4250a;
+}
+.pdx-prose pre {
+  background: #1a1a2e;
+  color: #fffef7;
+  border-radius: 14px;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+.pdx-prose pre code { background: transparent; color: inherit; padding: 0; }
+.pdx-prose img { max-width: 100%; height: auto; border-radius: 14px; margin: 1rem 0; }
+.pdx-prose hr { border: none; border-top: 2px dashed rgba(26, 26, 46, 0.12); margin: 2rem 0; }

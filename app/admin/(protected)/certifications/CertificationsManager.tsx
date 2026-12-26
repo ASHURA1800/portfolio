@@ -8,9 +8,11 @@ import {
 } from '@/components/admin/certifications/CertificationForm';
 import { CertificationGrid } from '@/components/admin/certifications/CertificationGrid';
 import { CertificationPreview } from '@/components/admin/certifications/CertificationPreview';
-import { CertificationToolbar, type SortOption, type FilterOption } from '@/components/admin/certifications/CertificationToolbar';
+import { CertificationToolbar, type FilterOption } from '@/components/admin/certifications/CertificationToolbar';
+import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
+import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
+import { moveItemUpDown, sortedByOrder } from '@/lib/admin/reorder';
 
-// ── payload helper (identical to original toPayload) ─────────────────────────
 function toPayload(f: CertFormState) {
   return {
     title: f.title.trim(),
@@ -27,24 +29,17 @@ function toPayload(f: CertFormState) {
   };
 }
 
-function isExpired(expiry: string | null | undefined): boolean {
-  if (!expiry) return false;
-  return new Date(expiry) < new Date();
-}
-
 export default function CertificationsManager({ initial }: { initial: Certification[] }) {
   const [items, setItems] = useState<Certification[]>(initial);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<CertFormState>(EMPTY_CERT_FORM);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [preview, setPreview] = useState<Certification | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Certification | null>(null);
 
-  // Toolbar state
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<SortOption>('order');
   const [filter, setFilter] = useState<FilterOption>('all');
 
   const set = <K extends keyof CertFormState>(k: K, v: CertFormState[K]) =>
@@ -54,28 +49,13 @@ export default function CertificationsManager({ initial }: { initial: Certificat
   const startCreate = () => { setForm(EMPTY_CERT_FORM); setEditingId(null); setError(''); setShowForm(true); };
   const startEdit = (c: Certification) => { setForm(toForm(c)); setEditingId(c.id); setError(''); setShowForm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
-  // ── Image upload — preserves exact original Vercel Blob pipeline ─────────────
-  const handleUpload = async (file: File) => {
-    setUploading(true); setError('');
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const res = await fetch('/api/storage/certifications', { method: 'POST', body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { setError(data.error ?? 'Upload failed'); return; }
-      set('image', data.data.url as string);
-    } catch { setError('Upload failed. Check your connection and try again.'); }
-    finally { setUploading(false); }
-  };
-
-  // ── CRUD ─────────────────────────────────────────────────────────────────────
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving) return;
     setSaving(true); setError('');
     const url = editingId ? `/api/certifications/${editingId}` : '/api/certifications';
     try {
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: editingId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(toPayload(form)),
@@ -85,47 +65,65 @@ export default function CertificationsManager({ initial }: { initial: Certificat
       const saved = data.data as Certification;
       setItems((prev) => editingId ? prev.map((c) => c.id === saved.id ? saved : c) : [...prev, saved]);
       resetForm();
-    } catch { setError('Save failed. Check your connection and try again.'); }
-    finally { setSaving(false); }
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Save failed. Check your connection and try again.');
+    } finally { setSaving(false); }
   };
 
   const toggleFeatured = async (c: Certification) => {
     const next = !c.is_featured;
     setItems((prev) => prev.map((x) => x.id === c.id ? { ...x, is_featured: next } : x));
     try {
-      const res = await fetch(`/api/certifications/${c.id}`, {
+      const res = await adminFetch(`/api/certifications/${c.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_featured: next }),
       });
       if (!res.ok) throw new Error();
-    } catch {
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
       setItems((prev) => prev.map((x) => x.id === c.id ? { ...x, is_featured: c.is_featured } : x));
       setError('Could not update featured state.');
     }
   };
 
-  const handleDelete = async (c: Certification) => {
-    if (!confirm(`Delete "${c.title}"? This cannot be undone.`)) return;
+  const confirmDelete = async () => {
+    const c = deleteTarget;
+    if (!c) return;
     const prev = items;
     setItems((list) => list.filter((x) => x.id !== c.id));
     try {
-      const res = await fetch(`/api/certifications/${c.id}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/certifications/${c.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       if (editingId === c.id) resetForm();
-    } catch { setItems(prev); setError('Delete failed.'); }
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setItems(prev);
+      setError('Delete failed.');
+    }
   };
 
-  // ── Filtered + sorted view ───────────────────────────────────────────────────
+  const handleMove = async (c: Certification, dir: -1 | 1) => {
+    const ordered = sortedByOrder(items);
+    const idx = ordered.findIndex((x) => x.id === c.id);
+    if (idx < 0) return;
+    try {
+      const next = await moveItemUpDown(ordered, idx, dir, '/api/certifications');
+      if (!next) return;
+      const byId = new Map(next.map((x) => [x.id, x.order_index]));
+      setItems((prev) => prev.map((x) => (byId.has(x.id) ? { ...x, order_index: byId.get(x.id)! } : x)));
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Could not reorder certifications.');
+    }
+  };
+
   const visible = useMemo(() => {
     let list = [...items];
 
-    // Filter
     if (filter === 'featured') list = list.filter((c) => c.is_featured);
-    else if (filter === 'active') list = list.filter((c) => !isExpired(c.expiry_date));
-    else if (filter === 'expired') list = list.filter((c) => isExpired(c.expiry_date));
 
-    // Search
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((c) =>
@@ -135,18 +133,11 @@ export default function CertificationsManager({ initial }: { initial: Certificat
       );
     }
 
-    // Sort
-    if (sort === 'order') list.sort((a, b) => a.order_index - b.order_index);
-    else if (sort === 'date_desc') list.sort((a, b) => (b.issued_date ?? '').localeCompare(a.issued_date ?? ''));
-    else if (sort === 'date_asc') list.sort((a, b) => (a.issued_date ?? '').localeCompare(b.issued_date ?? ''));
-    else if (sort === 'title') list.sort((a, b) => a.title.localeCompare(b.title));
-
-    return list;
-  }, [items, filter, search, sort]);
+    return list.sort((a, b) => a.order_index - b.order_index);
+  }, [items, filter, search]);
 
   return (
     <div>
-      {/* ── Header (Pokemon styled) ─────────────────────── */}
       <div className="pkmn-section-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
           <span className="pkmn-pokeball-icon" />
@@ -162,33 +153,37 @@ export default function CertificationsManager({ initial }: { initial: Certificat
         </button>
       </div>
 
-      {/* ── Slide-down form ──────────────────────────────── */}
       <CertificationForm
         open={showForm} editing={!!editingId} form={form}
-        saving={saving} uploading={uploading} error={error}
-        onChange={set} onUpload={handleUpload}
+        saving={saving} error={error}
+        onChange={set}
         onSubmit={handleSubmit} onCancel={resetForm}
       />
 
-      {/* ── Toolbar ───────────────────────────────────────── */}
       <CertificationToolbar
         search={search} onSearch={setSearch}
-        sort={sort} onSort={setSort}
         filter={filter} onFilter={setFilter}
         total={items.length} visible={visible.length}
       />
 
-      {/* ── Grid ─────────────────────────────────────────── */}
       <CertificationGrid
         certs={visible}
         onEdit={startEdit}
-        onDelete={handleDelete}
+        onDelete={setDeleteTarget}
         onToggleFeatured={toggleFeatured}
         onPreview={setPreview}
+        onMove={handleMove}
       />
 
-      {/* ── Image preview modal ───────────────────────────── */}
       <CertificationPreview cert={preview} onClose={() => setPreview(null)} />
+
+      <DeleteDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        itemName={deleteTarget?.title ?? ''}
+        itemType="certification"
+      />
     </div>
   );
 }

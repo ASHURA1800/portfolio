@@ -7,6 +7,8 @@ export interface ProjectCardProps {
   onEdit: () => void;
   onDelete: () => void;
   onToggleFeatured: () => void;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
 }
 
 const STATUS_COLORS: Record<Project['status'], string> = {
@@ -17,7 +19,7 @@ const STATUS_COLORS: Record<Project['status'], string> = {
 };
 
 /** Grid-view card for one project — styled as a Pokédex entry. */
-export function ProjectCard({ project, onEdit, onDelete, onToggleFeatured }: ProjectCardProps) {
+export function ProjectCard({ project, onEdit, onDelete, onToggleFeatured, onMoveUp, onMoveDown }: ProjectCardProps) {
   return (
     <div className="pkmn-dex-entry" style={{ position: 'relative' }}>
       {/* Dex number badge */}
@@ -128,6 +130,8 @@ export function ProjectCard({ project, onEdit, onDelete, onToggleFeatured }: Pro
             onToggleFeatured={onToggleFeatured}
             onEdit={onEdit}
             onDelete={onDelete}
+            onMoveUp={onMoveUp}
+            onMoveDown={onMoveDown}
           />
         </div>
       </div>

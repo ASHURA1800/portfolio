@@ -10,10 +10,10 @@ const nextConfig: NextConfig = {
     // browser negotiates via Accept header, next/image picks automatically.
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
-      // Vercel Blob Storage (used for project/blog/cert images and resume)
+      // Any external HTTPS image URL pasted in the admin (covers, badges, avatars)
       {
         protocol: "https",
-        hostname: "*.public.blob.vercel-storage.com",
+        hostname: "**",
         pathname: "/**",
       },
       // Common external image hosts (GitHub avatars, CDNs, etc.)

@@ -9,14 +9,14 @@ import { backdropFade, drawerSlide } from '@/components/admin/ui/motion-presets'
 import { useFocusTrap } from '@/components/admin/ui/useFocusTrap';
 import { FloatingField } from '@/components/admin/profile/FloatingField';
 import { FloatingTextarea } from '@/components/admin/profile/FloatingTextarea';
+import { Input } from '@/components/admin/ui/Input';
 import { Select } from '@/components/admin/ui/Select';
 import { Switch } from '@/components/admin/ui/Switch';
 import { Button } from '@/components/admin/ui/Button';
 import { IconButton } from '@/components/admin/ui/IconButton';
 import { Alert } from '@/components/admin/ui/Alert';
 import { ProjectTags } from './ProjectTags';
-import { ImageUploader } from './ImageUploader';
-import { ProjectPreview } from './ProjectPreview';
+import { TagInput } from '@/components/admin/ui/TagInput';
 
 const STATUSES: ProjectStatus[] = ['live', 'in-progress', 'archived', 'concept'];
 const STATUS_OPTIONS = STATUSES.map((s) => ({ value: s, label: s }));
@@ -37,11 +37,8 @@ export interface ProjectFormProps {
   set: <K extends keyof FormState>(key: K, value: FormState[K]) => void;
   error: string;
   saving: boolean;
-  uploading: boolean;
   onSubmit: (e: React.FormEvent) => void;
   onClose: () => void;
-  onCover: (file: File) => void;
-  onScreenshots: (files: FileList) => void;
 }
 
 /** Wide slide-over editing panel. All form state, upload calls, and the
@@ -57,11 +54,8 @@ export function ProjectForm({
   set,
   error,
   saving,
-  uploading,
   onSubmit,
   onClose,
-  onCover,
-  onScreenshots,
 }: ProjectFormProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -115,16 +109,10 @@ export function ProjectForm({
                 )}
               </AnimatePresence>
 
-              <ProjectPreview
-                title={form.title}
-                description={form.description}
-                image={form.image}
-                techStack={form.tech_stack}
-                status={form.status}
-                featured={form.featured}
-                githubUrl={form.github_url}
-                liveUrl={form.live_url}
-              />
+              <div className="flex flex-wrap gap-6">
+                <Switch label="Featured" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
+                <Switch label="Case study" description="Adds a public case-study page (needs a slug)" checked={form.case_study} onChange={(e) => set('case_study', e.target.checked)} />
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FloatingField label="Title" required value={form.title} onChange={(e) => set('title', e.target.value)} />
@@ -145,28 +133,32 @@ export function ProjectForm({
                 showCount
               />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FloatingTextarea label="Problem" value={form.problem} onChange={(e) => set('problem', e.target.value)} />
-                <FloatingTextarea label="Solution" value={form.solution} onChange={(e) => set('solution', e.target.value)} />
-              </div>
+              {form.case_study && (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FloatingTextarea label="Problem" value={form.problem} onChange={(e) => set('problem', e.target.value)} />
+                    <FloatingTextarea label="Solution" value={form.solution} onChange={(e) => set('solution', e.target.value)} />
+                  </div>
 
-              <FloatingTextarea
-                label="Long description"
-                hint="Detail page body"
-                rows={4}
-                value={form.long_description}
-                onChange={(e) => set('long_description', e.target.value)}
-              />
-              <FloatingTextarea
-                label="Stack reasoning"
-                hint="Why this stack"
-                rows={2}
-                value={form.stack_reasoning}
-                onChange={(e) => set('stack_reasoning', e.target.value)}
-              />
+                  <FloatingTextarea
+                    label="Long description"
+                    hint="Case study page body"
+                    rows={4}
+                    value={form.long_description}
+                    onChange={(e) => set('long_description', e.target.value)}
+                  />
+                  <FloatingTextarea
+                    label="Stack reasoning"
+                    hint="Why this stack"
+                    rows={2}
+                    value={form.stack_reasoning}
+                    onChange={(e) => set('stack_reasoning', e.target.value)}
+                  />
+                </>
+              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <FloatingField label="Category" value={form.category} onChange={(e) => set('category', e.target.value)} placeholder="FinTech" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <Input label="Category" size="lg" value={form.category} onChange={(e) => set('category', e.target.value)} placeholder="FinTech" />
                 <Select
                   label="Status"
                   size="lg"
@@ -174,7 +166,7 @@ export function ProjectForm({
                   onChange={(e) => set('status', e.target.value as ProjectStatus)}
                   options={STATUS_OPTIONS}
                 />
-                <FloatingField label="Year" value={form.year} onChange={(e) => set('year', e.target.value)} placeholder="2025" />
+                <Input label="Year" size="lg" value={form.year} onChange={(e) => set('year', e.target.value)} placeholder="2025" />
                 {/* Order hidden from UI — backend/validation unchanged */}
               </div>
 
@@ -184,44 +176,50 @@ export function ProjectForm({
               </div>
 
               <ProjectTags label="Tech stack" tags={form.tech_stack} onChange={(t) => set('tech_stack', t)} placeholder="Add a technology" />
-              <ProjectTags label="Learnings" tags={form.learnings} onChange={(t) => set('learnings', t)} placeholder="Add a learning" />
-              <ProjectTags label="Challenges" tags={form.challenges} onChange={(t) => set('challenges', t)} placeholder="Add a challenge" />
 
-              <div className="flex flex-col gap-2">
-                <label className="text-xs text-[var(--color-faint)] font-medium">Metrics</label>
-                <div className="flex flex-col gap-2">
-                  {form.metrics.map((m, i) => (
-                    <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
-                      <FloatingField label="Label" value={m.label} onChange={(e) => setMetric(i, 'label', e.target.value)} placeholder="Users" />
-                      <FloatingField label="Value" value={m.value} onChange={(e) => setMetric(i, 'value', e.target.value)} placeholder="10k" />
-                      <div className="pb-[3px]">
-                        <IconButton label="Remove metric" icon={<X size={14} />} variant="ghost" onClick={() => removeMetric(i)} />
-                      </div>
+              {form.case_study && (
+                <>
+                  <ProjectTags label="Learnings" tags={form.learnings} onChange={(t) => set('learnings', t)} placeholder="Add a learning" />
+                  <ProjectTags label="Challenges" tags={form.challenges} onChange={(t) => set('challenges', t)} placeholder="Add a challenge" />
+
+                  <div className="flex flex-col gap-2">
+                    <label className="text-xs text-[var(--color-faint)] font-medium">Metrics</label>
+                    <div className="flex flex-col gap-2">
+                      {form.metrics.map((m, i) => (
+                        <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+                          <FloatingField label="Label" value={m.label} onChange={(e) => setMetric(i, 'label', e.target.value)} placeholder="Users" />
+                          <FloatingField label="Value" value={m.value} onChange={(e) => setMetric(i, 'value', e.target.value)} placeholder="10k" />
+                          <div className="pb-[3px]">
+                            <IconButton label="Remove metric" icon={<X size={14} />} variant="ghost" onClick={() => removeMetric(i)} />
+                          </div>
+                        </div>
+                      ))}
+                      <Button type="button" variant="ghost" size="sm" onClick={addMetric} className="w-fit">
+                        + Add metric
+                      </Button>
                     </div>
-                  ))}
-                  <Button type="button" variant="ghost" size="sm" onClick={addMetric} className="w-fit">
-                    + Add metric
-                  </Button>
-                </div>
-              </div>
+                  </div>
 
-              <ImageUploader label="Cover image" value={form.image} uploading={uploading} onFiles={(files) => onCover(files[0])} onRemove={() => set('image', '')} />
-              <ImageUploader
-                label="Screenshots"
-                multiple
-                values={form.screenshots}
-                uploading={uploading}
-                onFiles={onScreenshots}
-                onRemove={(src) => src && set('screenshots', form.screenshots.filter((s) => s !== src))}
+                  <TagInput
+                    label="Screenshot URLs"
+                    values={form.screenshots}
+                    onChange={(v) => set('screenshots', v)}
+                    placeholder="Paste an image URL and press Enter"
+                  />
+                </>
+              )}
+
+              <FloatingField
+                label="Cover image URL"
+                type="url"
+                hint="Link to an image"
+                value={form.image}
+                onChange={(e) => set('image', e.target.value)}
+                placeholder="https://example.com/cover.png"
               />
 
-              <div className="flex flex-wrap gap-6">
-                <Switch label="Featured" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
-                <Switch label="Case study" description="Needs a slug" checked={form.case_study} onChange={(e) => set('case_study', e.target.checked)} />
-              </div>
-
               <div className="flex gap-3 pt-2 pb-2">
-                <Button type="submit" variant="primary" loading={saving} disabled={uploading}>
+                <Button type="submit" variant="primary" loading={saving}>
                   {saving ? 'Saving…' : editingId ? 'Save changes' : 'Create'}
                 </Button>
                 <Button type="button" variant="secondary" onClick={handleClose}>

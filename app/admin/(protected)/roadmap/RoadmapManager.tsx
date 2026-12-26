@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, ListTodo, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, ListTodo, Pencil, Plus, Trash2 } from 'lucide-react';
 import type { RoadmapItem, RoadmapStatus, RoadmapPriority } from '@/types';
 import { CrudPage } from '@/components/admin/crud/CrudPage';
 import { CrudHeader } from '@/components/admin/crud/CrudHeader';
@@ -10,7 +10,6 @@ import { CrudToolbar } from '@/components/admin/crud/CrudToolbar';
 import { CrudSearch } from '@/components/admin/crud/CrudSearch';
 import { CrudFilters } from '@/components/admin/crud/CrudFilters';
 import { CrudEmptyState } from '@/components/admin/crud/CrudEmptyState';
-import { TagListInput } from '@/components/admin/crud/TagListInput';
 import { CrudListItem } from '@/components/admin/crud/CrudListItem';
 import { FilterChip } from '@/components/admin/crud/FilterChip';
 import { Button } from '@/components/admin/ui/Button';
@@ -19,14 +18,14 @@ import { Input } from '@/components/admin/ui/Input';
 import { Select } from '@/components/admin/ui/Select';
 import { Badge, type BadgeTone } from '@/components/admin/ui/Badge';
 import { Alert } from '@/components/admin/ui/Alert';
-import { Progress } from '@/components/admin/ui/Progress';
 import { fadeIn, staggerContainer } from '@/components/admin/ui/motion-presets';
 import { useToast } from '@/components/admin/ui/Toast';
+import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
+import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
+import { moveItemUpDown, sortedByOrder } from '@/lib/admin/reorder';
 
 const STATUSES: RoadmapStatus[] = ['planned', 'in-progress', 'done'];
-const PRIORITIES: RoadmapPriority[] = ['low', 'medium', 'high', 'critical'];
 const STATUS_TONE: Record<RoadmapStatus, BadgeTone> = { planned: 'neutral', 'in-progress': 'info', done: 'success' };
-const PRIORITY_TONE: Record<RoadmapPriority, BadgeTone> = { low: 'neutral', medium: 'info', high: 'warning', critical: 'error' };
 
 interface FormState {
   task: string;
@@ -48,6 +47,7 @@ export default function RoadmapManager({ initial }: { initial: RoadmapItem[] }) 
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<RoadmapItem | null>(null);
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<RoadmapStatus | 'all'>('all');
 
@@ -89,7 +89,7 @@ export default function RoadmapManager({ initial }: { initial: RoadmapItem[] }) 
     setSaving(true); setError('');
     const url = editingId ? `/api/roadmap/${editingId}` : '/api/roadmap';
     try {
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: editingId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -107,25 +107,43 @@ export default function RoadmapManager({ initial }: { initial: RoadmapItem[] }) 
       });
       resetForm();
       toast({ variant: 'success', title: editingId ? 'Item updated' : 'Item created' });
-    } catch {
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
       setError('Save failed.');
       toast({ variant: 'error', title: 'Save failed' });
     } finally { setSaving(false); }
   };
 
-  const handleDelete = async (r: RoadmapItem) => {
-    if (!confirm(`Delete "${r.task}"?`)) return;
+  const confirmDelete = async () => {
+    const r = deleteTarget;
+    if (!r) return;
     const prev = items;
     setItems((list) => list.filter((x) => x.id !== r.id));
     try {
-      const res = await fetch(`/api/roadmap/${r.id}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/roadmap/${r.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       if (editingId === r.id) resetForm();
       toast({ variant: 'success', title: 'Item deleted' });
-    } catch {
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
       setItems(prev);
       setError('Delete failed.');
       toast({ variant: 'error', title: 'Delete failed' });
+    }
+  };
+
+  const handleMove = async (r: RoadmapItem, dir: -1 | 1) => {
+    const ordered = sortedByOrder(items);
+    const idx = ordered.findIndex((x) => x.id === r.id);
+    if (idx < 0) return;
+    try {
+      const next = await moveItemUpDown(ordered, idx, dir, '/api/roadmap');
+      if (!next) return;
+      const byId = new Map(next.map((x) => [x.id, x.order_index]));
+      setItems((prev) => prev.map((x) => (byId.has(x.id) ? { ...x, order_index: byId.get(x.id)! } : x)));
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Could not reorder roadmap.');
     }
   };
 
@@ -153,27 +171,10 @@ export default function RoadmapManager({ initial }: { initial: RoadmapItem[] }) 
             <h2 className="text-[var(--color-ink)] font-semibold">{editingId ? 'Edit item' : 'New item'}</h2>
             <Input label="Task" required value={form.task} onChange={(e) => set('task', e.target.value)} placeholder="Migrate to React 19" />
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Select label="Status" value={form.status} onChange={(e) => set('status', e.target.value as RoadmapStatus)} options={STATUSES.map((s) => ({ value: s, label: s }))} />
-              <Select label="Priority" value={form.priority} onChange={(e) => set('priority', e.target.value as RoadmapPriority)} options={PRIORITIES.map((p) => ({ value: p, label: p }))} />
-              <Input label="Milestone" value={form.milestone} onChange={(e) => set('milestone', e.target.value)} placeholder="Phase 7" />
-              <Input label="Target date" value={form.target_date} onChange={(e) => set('target_date', e.target.value)} placeholder="2026-09" hint="YYYY-MM" />
+              <Input label="Milestone" value={form.milestone} onChange={(e) => set('milestone', e.target.value)} placeholder="Phase 7" hint="Optional group heading" />
             </div>
-
-            <div>
-              <label htmlFor="progress" className="text-sm font-medium text-[var(--color-ink)] mb-1.5 block">
-                Progress — {form.progress}%
-              </label>
-              <input
-                id="progress" type="range" min={0} max={100} step={5}
-                value={form.progress}
-                onChange={(e) => set('progress', Number(e.target.value))}
-                className="w-full accent-[var(--color-accent-500)]"
-              />
-              <Progress value={form.progress} size="sm" className="mt-2" />
-            </div>
-
-            <TagListInput label="Deliverables" values={form.deliverables} onChange={(v) => set('deliverables', v)} placeholder="Add a deliverable and press Enter" />
 
             <div className="flex gap-3 pt-2">
               <Button type="submit" loading={saving}>{editingId ? 'Save changes' : 'Create'}</Button>
@@ -215,26 +216,14 @@ export default function RoadmapManager({ initial }: { initial: RoadmapItem[] }) 
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap mb-1.5">
                           <Badge tone={STATUS_TONE[r.status]} size="sm" icon={r.status === 'done' ? <CheckCircle2 /> : undefined}>{r.status}</Badge>
-                          <Badge tone={PRIORITY_TONE[r.priority]} size="sm">{r.priority}</Badge>
-                          {r.target_date && <span className="text-xs text-[var(--color-faint)]">{r.target_date}</span>}
                         </div>
                         <p className="text-[var(--color-ink)] font-medium">{r.task}</p>
-                        <div className="mt-2 max-w-xs">
-                          <Progress value={r.progress} size="sm" showValue tone={r.status === 'done' ? 'success' : 'accent'} />
-                        </div>
-                        {r.deliverables?.length > 0 && (
-                          <ul className="mt-3 space-y-1">
-                            {r.deliverables.map((d, i) => (
-                              <li key={i} className="text-xs text-[var(--color-muted)] flex items-start gap-1.5">
-                                <span className="text-[var(--color-faint)] mt-0.5">•</span> {d}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
+                        <IconButton label="Move up" icon={<ChevronUp size={15} />} variant="ghost" onClick={() => handleMove(r, -1)} />
+                        <IconButton label="Move down" icon={<ChevronDown size={15} />} variant="ghost" onClick={() => handleMove(r, 1)} />
                         <IconButton label="Edit" icon={<Pencil size={15} />} variant="ghost" onClick={() => startEdit(r)} />
-                        <IconButton label="Delete" icon={<Trash2 size={15} />} variant="danger" onClick={() => handleDelete(r)} />
+                        <IconButton label="Delete" icon={<Trash2 size={15} />} variant="danger" onClick={() => setDeleteTarget(r)} />
                       </div>
                     </div>
                   </CrudListItem>
@@ -244,6 +233,13 @@ export default function RoadmapManager({ initial }: { initial: RoadmapItem[] }) 
           ))}
         </div>
       )}
+      <DeleteDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        itemName={deleteTarget?.task ?? ''}
+        itemType="roadmap item"
+      />
     </CrudPage>
   );
 }

@@ -6,6 +6,7 @@ import { CrudPage } from '@/components/admin/crud';
 import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
 import { ProjectsToolbar, ProjectsGrid, ProjectForm, type FormState } from '@/components/admin/projects';
 import { adminFetch, SessionExpiredError, RequestTimeoutError } from '@/lib/admin/admin-fetch';
+import { moveItemUpDown, sortedByOrder } from '@/lib/admin/reorder';
 import { Plus, X } from 'lucide-react';
 
 const EMPTY_FORM: FormState = {
@@ -44,55 +45,20 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
 
-  // New, UI-only client-side state — search/filter/sort/view over the
+  // New, UI-only client-side state — search/filter over the
   // already-loaded `items` array. No new API calls; the real /api/projects
   // GET route's page/limit params aren't touched by this.
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | ''>('');
-  const [sort, setSort] = useState('order');
-  const [view, setView] = useState<'grid' | 'list'>('grid');
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
   const resetForm = () => { setForm(EMPTY_FORM); setEditingId(null); setError(''); setShowForm(false); };
   const startCreate = () => { setForm(EMPTY_FORM); setEditingId(null); setError(''); setShowForm(true); };
   const startEdit = (p: Project) => { setForm(toForm(p)); setEditingId(p.id); setError(''); setShowForm(true); };
-
-  // ── Uploads → existing Vercel Blob pipeline — unchanged from audit ──────
-  const uploadOne = async (file: File): Promise<string | null> => {
-    const fd = new FormData();
-    fd.append('file', file);
-    try {
-      const res = await adminFetch('/api/storage/projects', { method: 'POST', body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) { setError(data.error ?? 'Upload failed'); return null; }
-      return data.data.url as string;
-    } catch (e) {
-      if (e instanceof SessionExpiredError) return null; // redirect already in flight
-      setError(e instanceof RequestTimeoutError ? 'Upload is taking too long. Check your connection and try again.' : 'Upload failed. Check your connection and try again.');
-      return null;
-    }
-  };
-  const handleCover = async (file: File) => {
-    setUploading(true); setError('');
-    const url = await uploadOne(file);
-    if (url) set('image', url);
-    setUploading(false);
-  };
-  const handleScreenshots = async (files: FileList) => {
-    setUploading(true); setError('');
-    const urls: string[] = [];
-    for (const file of Array.from(files)) {
-      const url = await uploadOne(file);
-      if (url) urls.push(url);
-    }
-    if (urls.length) set('screenshots', [...form.screenshots, ...urls]);
-    setUploading(false);
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,8 +99,22 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
     }
   };
 
-  // Same delete call as the audited original — only the confirmation UI
-  // changed, from window.confirm() to the real DeleteDialog component.
+  const handleMove = async (p: Project, dir: -1 | 1) => {
+    const ordered = sortedByOrder(items);
+    const idx = ordered.findIndex((x) => x.id === p.id);
+    if (idx < 0) return;
+    try {
+      const next = await moveItemUpDown(ordered, idx, dir, '/api/projects');
+      if (!next) return;
+      const byId = new Map(next.map((x) => [x.id, x.order_index]));
+      setItems((prev) => prev.map((x) => (byId.has(x.id) ? { ...x, order_index: byId.get(x.id)! } : x)));
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Could not reorder projects.');
+    }
+  };
+
+  // Same delete call as the audited original; confirmation uses DeleteDialog.
   const confirmDelete = async () => {
     const p = deleteTarget;
     if (!p) return;
@@ -151,7 +131,7 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
     }
   };
 
-  // Client-side search/filter/sort — presentational only, doesn't touch
+  // Client-side search/filter — presentational only, doesn't touch
   // the real data or the CRUD logic above.
   const visibleItems = useMemo(() => {
     let list = items;
@@ -165,12 +145,10 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
           p.tech_stack.some((t) => t.toLowerCase().includes(q))
       );
     }
-    const sorted = [...list];
-    if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title));
-    else if (sort === 'year') sorted.sort((a, b) => (b.year ?? '').localeCompare(a.year ?? ''));
-    else sorted.sort((a, b) => Number(b.featured) - Number(a.featured) || a.order_index - b.order_index);
-    return sorted;
-  }, [items, search, statusFilter, sort]);
+    return [...list].sort(
+      (a, b) => Number(b.featured) - Number(a.featured) || a.order_index - b.order_index
+    );
+  }, [items, search, statusFilter]);
 
   return (
     <CrudPage>
@@ -195,10 +173,6 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
         onSearchChange={setSearch}
         status={statusFilter}
         onStatusChange={setStatusFilter}
-        sort={sort}
-        onSortChange={setSort}
-        view={view}
-        onViewChange={setView}
       />
 
       <ProjectForm
@@ -208,11 +182,8 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
         set={set}
         error={error}
         saving={saving}
-        uploading={uploading}
         onSubmit={handleSubmit}
         onClose={resetForm}
-        onCover={handleCover}
-        onScreenshots={handleScreenshots}
       />
 
       {items.length === 0 ? (
@@ -236,10 +207,10 @@ export default function ProjectsManager({ initial }: { initial: Project[] }) {
       ) : (
         <ProjectsGrid
           projects={visibleItems}
-          view={view}
           onEdit={startEdit}
           onDelete={setDeleteTarget}
           onToggleFeatured={toggleFeatured}
+          onMove={handleMove}
         />
       )}
 

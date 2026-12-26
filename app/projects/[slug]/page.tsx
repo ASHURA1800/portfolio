@@ -53,7 +53,7 @@ export async function generateMetadata({
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.18em] text-accent-400">
+      <h2 className="mb-3 text-xs font-extrabold uppercase tracking-[0.18em] text-[#e3350d]">
         {label}
       </h2>
       {children}
@@ -65,7 +65,7 @@ function BulletList({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2.5">
       {items.map((it, i) => (
-        <li key={i} className="flex max-w-[70ch] gap-3 leading-relaxed text-muted">
+        <li key={i} className="flex max-w-[70ch] gap-3 leading-relaxed text-[#58627a]">
           <span className="mt-2.5 h-1 w-1 flex-none rounded-full bg-accent-400" />
           <span>{it}</span>
         </li>
@@ -94,45 +94,45 @@ export default async function ProjectDetailPage({
   const next = idx >= 0 && idx < caseStudies.length - 1 ? caseStudies[idx + 1] : null;
 
   return (
-    <main id="main-content" className="px-[var(--space-gutter)] py-24">
+    <main id="main-content" className="min-h-screen bg-[#eef6e9] px-[var(--space-gutter)] py-20 text-[#1a1a2e] md:py-24">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/#projects"
-          className="inline-flex items-center gap-2 text-sm text-muted transition-colors hover:text-ink"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#fffef7] px-4 py-2.5 text-sm font-semibold text-[#2b3560] shadow-[0_6px_16px_rgba(31,45,71,0.08)] transition-colors hover:bg-white"
         >
           <ArrowLeft size={15} />
           Back to projects
         </Link>
 
-        <header className="mt-10">
-          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.16em] text-faint">
+        <header className="mt-8 rounded-3xl border-2 border-[#1a1a2e]/10 bg-[#fffef7] p-6 shadow-[0_14px_36px_rgba(31,45,71,0.08)] md:p-8">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#9aa3b4]">
             <span>{project.year}</span>
-            <span className="text-line">·</span>
+            <span className="text-[#cbd2dc]">·</span>
             <span>{STATUS_LABEL[project.status]}</span>
             {project.category && (
               <>
-                <span className="text-line">·</span>
+                <span className="text-[#cbd2dc]">·</span>
                 <span>{project.category}</span>
               </>
             )}
           </div>
-          <h1 className="mt-4 text-4xl font-normal leading-[1.1] tracking-tight text-ink md:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold leading-[1.1] tracking-tight text-[#2b3560] md:text-5xl">
             {project.title}
           </h1>
           {overview && (
-            <p className="mt-5 max-w-[70ch] text-xl leading-relaxed text-muted">{overview}</p>
+            <p className="mt-5 max-w-[70ch] text-xl leading-relaxed text-[#58627a]">{overview}</p>
           )}
         </header>
 
-        <div className="mt-12 space-y-10">
+        <div className="mt-6 space-y-7 rounded-3xl border-2 border-[#1a1a2e]/10 bg-[#fffef7] p-6 shadow-[0_14px_36px_rgba(31,45,71,0.08)] md:p-8">
           {project.problem && (
             <Section label="Problem">
-              <p className="max-w-[70ch] leading-relaxed text-muted">{project.problem}</p>
+              <p className="max-w-[70ch] leading-relaxed text-[#58627a]">{project.problem}</p>
             </Section>
           )}
           {(project.solution || project.description) && (
             <Section label="Solution">
-              <p className="max-w-[70ch] leading-relaxed text-muted">
+              <p className="max-w-[70ch] leading-relaxed text-[#58627a]">
                 {project.solution || project.description}
               </p>
             </Section>
@@ -144,14 +144,14 @@ export default async function ProjectDetailPage({
                 {project.tech_stack.map((t) => (
                   <span
                     key={t}
-                    className="rounded-md border border-border px-2.5 py-1 text-xs text-muted"
+                    className="rounded-full border-2 border-[#1a1a2e] bg-[#eef2f6] px-2.5 py-1 text-xs font-semibold text-[#2b3560]"
                   >
                     {t}
                   </span>
                 ))}
               </div>
               {project.stack_reasoning && (
-                <p className="mt-4 max-w-[70ch] leading-relaxed text-muted">
+                <p className="mt-4 max-w-[70ch] leading-relaxed text-[#58627a]">
                   {project.stack_reasoning}
                 </p>
               )}
@@ -173,8 +173,8 @@ export default async function ProjectDetailPage({
               <dl className="flex flex-wrap gap-x-12 gap-y-4">
                 {project.metrics.map((m) => (
                   <div key={m.label}>
-                    <dt className="text-xs uppercase tracking-[0.14em] text-faint">{m.label}</dt>
-                    <dd className="mt-1 text-2xl text-ink">
+                    <dt className="text-xs uppercase tracking-[0.14em] text-[#9aa3b4]">{m.label}</dt>
+                    <dd className="mt-1 text-2xl text-[#2b3560]">
                       <CountUp value={m.value} />
                     </dd>
                   </div>
@@ -188,7 +188,7 @@ export default async function ProjectDetailPage({
       {/* Screenshots — break out wider than the 70ch text column. Click to open
           full-size in a new tab (no modal, no lightbox JS). */}
       {images.length > 0 && (
-        <div className="mx-auto mt-14 max-w-5xl">
+        <div className="mx-auto mt-8 max-w-5xl">
           <div className="space-y-5">
             {images.map((src) => (
               <a
@@ -196,7 +196,7 @@ export default async function ProjectDetailPage({
                 href={src}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block overflow-hidden rounded-xl border border-border bg-card"
+                className="block overflow-hidden rounded-xl border border-[#1a1a2e]/10 bg-[#fffef7]"
               >
                 <Image
                   src={src}
@@ -212,7 +212,7 @@ export default async function ProjectDetailPage({
         </div>
       )}
 
-      <div className="mx-auto mt-14 max-w-3xl">
+      <div className="mx-auto mt-8 max-w-3xl">
         {(project.live_url || project.github_url) && (
           <div className="flex flex-wrap items-center gap-3">
             {project.live_url && (
@@ -234,11 +234,11 @@ export default async function ProjectDetailPage({
         )}
 
         {(prev || next) && (
-          <nav className="mt-12 flex items-center justify-between gap-4 border-t border-border pt-6 text-sm">
+          <nav className="mt-10 flex items-center justify-between gap-4 border-t-2 border-dashed border-[#1a1a2e]/10 pt-6 text-sm">
             {prev ? (
               <Link
                 href={`/projects/${prev.slug}`}
-                className="inline-flex items-center gap-2 text-muted transition-colors hover:text-ink"
+                className="inline-flex items-center gap-2 text-[#58627a] transition-colors hover:text-[#2b3560]"
               >
                 <ArrowLeft size={15} />
                 {prev.title}
@@ -249,7 +249,7 @@ export default async function ProjectDetailPage({
             {next ? (
               <Link
                 href={`/projects/${next.slug}`}
-                className="inline-flex items-center gap-2 text-muted transition-colors hover:text-ink"
+                className="inline-flex items-center gap-2 text-[#58627a] transition-colors hover:text-[#2b3560]"
               >
                 {next.title}
                 <ArrowRight size={15} />

@@ -105,7 +105,7 @@ export default function Home() {
       <p className="hint">Tap to meet Sagar</p>
       
       <style jsx global>{`
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
         html, body { height: 100%; }
         body { font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
 

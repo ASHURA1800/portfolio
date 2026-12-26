@@ -1,14 +1,8 @@
 'use client';
 
 import Image from 'next/image';
-import { Award, ExternalLink, Pencil, Star, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Pencil, Star, Trash2 } from 'lucide-react';
 import type { Certification } from '@/types';
-import { IconButton } from '@/components/admin/ui/IconButton';
-
-function isExpired(expiry: string | null | undefined): boolean {
-  if (!expiry) return false;
-  return new Date(expiry) < new Date();
-}
 
 interface CertificationGridProps {
   certs: Certification[];
@@ -16,10 +10,11 @@ interface CertificationGridProps {
   onDelete: (c: Certification) => void;
   onToggleFeatured: (c: Certification) => void;
   onPreview: (c: Certification) => void;
+  onMove: (c: Certification, direction: -1 | 1) => void;
 }
 
 /** Card grid for certifications — styled as Pokemon gym badges. */
-export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, onPreview }: CertificationGridProps) {
+export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, onPreview, onMove }: CertificationGridProps) {
   if (certs.length === 0) {
     return (
       <div className="pkmn-empty">
@@ -33,7 +28,6 @@ export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, o
   return (
     <div className="pkmn-grid">
       {certs.map((c) => {
-        const expired = isExpired(c.expiry_date);
         return (
           <div key={c.id} className="pkmn-card">
             {/* Header with gym badge and actions */}
@@ -57,6 +51,24 @@ export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, o
                 )}
               </button>
               <div style={{ display: 'flex', gap: '0.25rem' }}>
+                <button
+                  type="button"
+                  onClick={() => onMove(c, -1)}
+                  className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost"
+                  aria-label="Move up"
+                  title="Move up"
+                >
+                  <ChevronUp size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onMove(c, 1)}
+                  className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost"
+                  aria-label="Move down"
+                  title="Move down"
+                >
+                  <ChevronDown size={14} />
+                </button>
                 <button
                   type="button"
                   onClick={() => onToggleFeatured(c)}
@@ -114,15 +126,6 @@ export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, o
                   ★ Featured
                 </span>
               )}
-              {expired ? (
-                <span className="pkmn-type pkmn-type--fire" style={{ fontSize: '0.625rem', padding: '0.125rem 0.5rem' }}>
-                  Expired
-                </span>
-              ) : c.expiry_date ? (
-                <span className="pkmn-type pkmn-type--grass" style={{ fontSize: '0.625rem', padding: '0.125rem 0.5rem' }}>
-                  Active
-                </span>
-              ) : null}
               {c.issued_date && (
                 <span style={{ fontSize: '0.625rem', color: 'rgba(26, 26, 46, 0.5)' }}>
                   {c.issued_date}

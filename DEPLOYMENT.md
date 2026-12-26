@@ -1,6 +1,6 @@
 # Deployment Guide
 
-Stack: **Next.js 15 · Neon PostgreSQL · Vercel Blob · Vercel**
+Stack: **Next.js 15 · Neon PostgreSQL · Vercel**
 
 ---
 
@@ -26,12 +26,6 @@ Stack: **Next.js 15 · Neon PostgreSQL · Vercel Blob · Vercel**
 
 ---
 
-## 2. Vercel Blob Storage
-
-1. In the Vercel Dashboard go to **Storage → Create → Blob Store**.
-2. Copy the **Read/Write token** → `BLOB_READ_WRITE_TOKEN`.
-
----
 
 ## 3. Local Development
 
@@ -118,7 +112,7 @@ vercel --prod
 | `JWT_SECRET` | 32+ byte random secret (`openssl rand -base64 32`) |
 | `ADMIN_EMAIL` | Admin e-mail (used by `requireAdmin` guard) |
 | `ADMIN_PASSWORD_HASH` | bcrypt hash of admin password (used by seed migration) |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob read/write token |
+
 | `NEXT_PUBLIC_SITE_URL` | Production URL, e.g. `https://yourname.vercel.app` |
 | `SMTP_HOST` | SMTP server host (optional — enables contact email) |
 | `SMTP_PORT` | SMTP port, usually `587` |

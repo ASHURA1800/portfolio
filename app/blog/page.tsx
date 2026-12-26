@@ -26,7 +26,6 @@ async function getPublishedPosts() {
         excerpt: blogs.excerpt,
         tags: blogs.tags,
         read_time: blogs.read_time,
-        gradient: blogs.gradient,
         created_at: blogs.created_at,
       })
       .from(blogs)
@@ -42,32 +41,35 @@ export default async function BlogListPage() {
   const [posts, blogIntro] = await Promise.all([getPublishedPosts(), getBlogIntro()]);
 
   return (
-    <main id="main-content" className="min-h-screen bg-bg text-ink">
-      <div className="max-w-4xl mx-auto px-6 md:px-8 py-24">
-        {/* Header */}
+    <main id="main-content" className="min-h-screen bg-[#eef6e9] text-[#1a1a2e]">
+      <div className="mx-auto max-w-4xl px-6 py-20 md:px-8 md:py-24">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm text-muted hover:text-ink transition-colors mb-12 group"
+          className="group mb-10 inline-flex items-center gap-2 rounded-xl bg-[#fffef7] px-4 py-2.5 text-sm font-semibold text-[#2b3560] shadow-[0_6px_16px_rgba(31,45,71,0.08)] transition-colors hover:bg-white"
         >
-          <ArrowLeft size={15} className="group-hover:-translate-x-1 transition-transform" />
+          <ArrowLeft size={15} className="transition-transform group-hover:-translate-x-1" />
           Back to portfolio
         </Link>
 
-        <div className="mb-16">
-          <p className="text-xs text-accent-400 font-medium uppercase tracking-[0.2em] mb-4">Writing</p>
-          <h1 className="text-4xl md:text-6xl font-medium tracking-tight text-ink leading-[1.05] mb-5">
-            All <span className="font-semibold text-accent-400">articles</span>
+        <div className="mb-12 rounded-3xl border-2 border-[#1a1a2e]/10 bg-[#fffef7] p-6 shadow-[0_14px_36px_rgba(31,45,71,0.08)] md:p-8">
+          <div className="mb-4 flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.2em] text-[#9aa3b4]">
+            <span className="inline-block h-4 w-4 rounded-full border-2 border-[#22252b] bg-[linear-gradient(180deg,#e3350d_0_42%,#22252b_42%_58%,#fff_58%_100%)]" />
+            Writing
+          </div>
+          <h1 className="mb-4 text-4xl font-bold leading-[1.05] tracking-tight text-[#2b3560] md:text-6xl" style={{ fontFamily: 'Poppins, sans-serif' }}>
+            All <span className="text-[#e3350d]">articles</span>
           </h1>
           {blogIntro && (
-            <p className="text-muted text-lg max-w-xl leading-relaxed">
-              {blogIntro}
-            </p>
+            <p className="max-w-xl text-lg leading-relaxed text-[#58627a]">{blogIntro}</p>
           )}
         </div>
 
-        {/* Articles list */}
-        {posts.length > 0 && (
-          <div className="border-t border-border">
+        {posts.length === 0 ? (
+          <div className="rounded-3xl border-2 border-dashed border-[#1a1a2e]/15 bg-[#fffef7]/60 p-10 text-center text-[#6c7791]">
+            No articles published yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4">
             {posts.map((post) => {
               const tag = post.tags?.[0] ?? 'Article';
               const dateStr = post.created_at
@@ -80,29 +82,27 @@ export default async function BlogListPage() {
 
               return (
                 <Link key={post.id} href={`/blog/${post.slug}`} className="group block">
-                  <article className="py-8 border-b border-border">
-                    <div className="flex items-center gap-3 mb-3 text-xs">
-                      <span className="text-accent-400 font-medium uppercase tracking-[0.12em]">
+                  <article className="rounded-2xl border-2 border-[#1a1a2e]/10 bg-[#fffef7] p-5 shadow-[4px_4px_0_rgba(26,26,46,0.12)] transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[6px_6px_0_rgba(26,26,46,0.18)] md:p-6">
+                    <div className="mb-2 flex items-center gap-3 text-xs">
+                      <span className="rounded-full border-2 border-[#1a1a2e] bg-[#e3350d] px-2.5 py-0.5 font-extrabold uppercase tracking-[0.1em] text-white">
                         {tag}
                       </span>
                       {post.read_time && (
-                        <span className="flex items-center gap-1 text-faint">
+                        <span className="flex items-center gap-1 text-[#9aa3b4]">
                           <Clock size={11} />
                           {post.read_time}
                         </span>
                       )}
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-medium text-ink leading-snug mb-2 group-hover:text-accent-400 transition-colors duration-200">
+                    <h2 className="mb-2 text-2xl font-bold leading-snug text-[#2b3560] transition-colors duration-200 group-hover:text-[#e3350d] md:text-3xl" style={{ fontFamily: 'Poppins, sans-serif' }}>
                       {post.title}
                     </h2>
                     {post.excerpt && (
-                      <p className="text-muted leading-relaxed mb-3 max-w-2xl">
-                        {post.excerpt}
-                      </p>
+                      <p className="mb-3 max-w-2xl leading-relaxed text-[#58627a]">{post.excerpt}</p>
                     )}
                     <div className="flex items-center gap-3 text-sm">
-                      <span className="text-faint">{dateStr}</span>
-                      <span className="text-accent-400 font-medium">Read more →</span>
+                      <span className="text-[#9aa3b4]">{dateStr}</span>
+                      <span className="font-semibold text-[#2fa36b]">Read more →</span>
                     </div>
                   </article>
                 </Link>

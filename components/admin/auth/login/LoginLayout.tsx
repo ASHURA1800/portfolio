@@ -18,8 +18,8 @@ export function LoginLayout({ hero, children }: LoginLayoutProps) {
       {/* Hero panel (left side) */}
       {hero}
 
-      {/* Form panel (right side) */}
-      <div className="relative z-10 flex-1 flex items-center justify-center px-6 py-12 sm:px-8">
+      {/* Form panel (right side) — stacks card + footer vertically */}
+      <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-6 px-6 py-12 sm:px-8">
         {children}
       </div>
     </div>

@@ -5,6 +5,10 @@ import { Plus, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { Experience, EmploymentType } from '@/types';
 import { TagInput } from '@/components/admin/shared/TagInput';
+import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
+import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
+import { moveItemUpDown, sortedByOrder } from '@/lib/admin/reorder';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 const TYPES: EmploymentType[] = ['full-time', 'part-time', 'contract', 'internship', 'freelance'];
 
@@ -37,6 +41,7 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Experience | null>(null);
   const reduce = useReducedMotion();
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) =>
@@ -51,7 +56,7 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
     setSaving(true); setError('');
     const url = editingId ? `/api/experience/${editingId}` : '/api/experience';
     try {
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: editingId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -68,22 +73,44 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
       const saved = data.data as Experience;
       setItems((prev) => editingId ? prev.map((x) => x.id === saved.id ? saved : x) : [...prev, saved]);
       resetForm();
-    } catch { setError('Save failed. Check your connection.'); }
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Save failed. Check your connection.');
+    }
     finally { setSaving(false); }
   };
 
-  const handleDelete = async (x: Experience) => {
-    if (!confirm(`Delete "${x.role} @ ${x.company}"?`)) return;
+  const confirmDelete = async () => {
+    const x = deleteTarget;
+    if (!x) return;
     const prev = items;
     setItems((list) => list.filter((i) => i.id !== x.id));
     try {
-      const res = await fetch(`/api/experience/${x.id}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/experience/${x.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       if (editingId === x.id) resetForm();
-    } catch { setItems(prev); setError('Delete failed.'); }
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setItems(prev); setError('Delete failed.');
+    }
   };
 
-  const sorted = [...items].sort((a, b) => a.order_index - b.order_index);
+  const handleMove = async (x: Experience, dir: -1 | 1) => {
+    const ordered = sortedByOrder(items);
+    const idx = ordered.findIndex((i) => i.id === x.id);
+    if (idx < 0) return;
+    try {
+      const next = await moveItemUpDown(ordered, idx, dir, '/api/experience');
+      if (!next) return;
+      const byId = new Map(next.map((i) => [i.id, i.order_index]));
+      setItems((prev) => prev.map((i) => (byId.has(i.id) ? { ...i, order_index: byId.get(i.id)! } : i)));
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Could not reorder experience.');
+    }
+  };
+
+  const sorted = sortedByOrder(items);
 
   return (
     <div>
@@ -179,10 +206,6 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
               <div style={{ marginTop: '1rem' }}>
                 <TagInput label="Impact (rendered as bullets)" tags={form.impact} onChange={(t) => set('impact', t)} placeholder="Lead with the outcome" />
               </div>
-              <div style={{ marginTop: '1rem' }}>
-                <TagInput label="Achievements" tags={form.achievements} onChange={(t) => set('achievements', t)} placeholder="Add an achievement" variant="neutral" />
-              </div>
-
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem', color: 'var(--pkmn-border)', marginTop: '1rem', cursor: 'pointer' }}>
                 <input type="checkbox" checked={form.current} onChange={(e) => set('current', e.target.checked)} style={{ accentColor: 'var(--pkmn-red)', width: '1rem', height: '1rem' }} />
                 Current role
@@ -231,12 +254,18 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                       </p>
                     </div>
                     <div style={{ display: 'flex', gap: '0.25rem', flexShrink: 0 }}>
+                      <button onClick={() => handleMove(x, -1)} className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost" aria-label="Move up" title="Move up">
+                        <ChevronUp size={14} />
+                      </button>
+                      <button onClick={() => handleMove(x, 1)} className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost" aria-label="Move down" title="Move down">
+                        <ChevronDown size={14} />
+                      </button>
                       <button onClick={() => startEdit(x)} className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost" aria-label="Edit">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
                         </svg>
                       </button>
-                      <button onClick={() => handleDelete(x)} className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost" aria-label="Delete" style={{ color: 'var(--pkmn-fire)' }}>
+                      <button onClick={() => setDeleteTarget(x)} className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost" aria-label="Delete" style={{ color: 'var(--pkmn-fire)' }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                         </svg>
@@ -263,21 +292,19 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                     </div>
                   )}
 
-                  {x.achievements?.length > 0 && (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: '0.5rem' }}>
-                      {x.achievements.map((a) => (
-                        <span key={a} className="pkmn-type pkmn-type--electric" style={{ fontSize: '0.625rem' }}>
-                          🏆 {a}
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </div>
               </div>
             );
           })}
         </div>
       )}
+      <DeleteDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        itemName={deleteTarget ? `${deleteTarget.role} @ ${deleteTarget.company}` : ''}
+        itemType="role"
+      />
     </div>
   );
 }

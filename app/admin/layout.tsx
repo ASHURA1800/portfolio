@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
-      <ToastProvider>{children}</ToastProvider>
+      <ToastProvider>
+        <div className="admin-root">{children}</div>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

@@ -9,7 +9,7 @@ export function LoginFooter() {
       <Link
         href="/"
         className="inline-flex items-center gap-2 font-semibold transition-all hover:translate-x-[-4px]"
-        style={{ color: '#ffffff' }}
+        style={{ color: '#1a1a2e' }}
       >
         <ArrowLeft size={16} />
         Back to site
@@ -17,9 +17,8 @@ export function LoginFooter() {
       <span
         className="font-bold tracking-wide"
         style={{
-          color: 'rgba(255, 255, 255, 0.8)',
+          color: 'rgba(26, 26, 46, 0.75)',
           fontFamily: 'Poppins, sans-serif',
-          textShadow: '0 1px 2px rgba(0,0,0,0.3)',
         }}
       >
         Portfolio Admin

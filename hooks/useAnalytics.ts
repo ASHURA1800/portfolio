@@ -16,11 +16,10 @@ export function useAnalytics() {
     []
   );
 
-  /** Track a resume download and redirect to the signed download URL */
-  const trackResumeDownload = useCallback(() => {
+  /** Track a resume download and open the configured résumé URL */
+  const trackResumeDownload = useCallback((url?: string | null) => {
     track('resume_download');
-    // The API route handles actual download + DB tracking
-    window.open('/api/resume/download', '_blank');
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
   }, [track]);
 
   return { track, trackResumeDownload };

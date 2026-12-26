@@ -4,14 +4,13 @@ import { memo } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion, type PanInfo } from 'motion/react';
 import { useSidebar } from './SidebarContext';
-import { SidebarGroup, SidebarItem } from './SidebarParts';
+import { SidebarItem } from './SidebarParts';
 import SidebarFooter from './SidebarFooter';
-import { NAV_GROUPS, type NavGroupId } from '@/lib/admin/navigation.config';
-import { getGroupedNavRoutes } from '@/lib/admin/route-helpers';
+import { ROUTES } from '@/lib/admin/navigation.config';
 import { drawerBackdropAnimation } from '@/lib/motion';
 
-const GROUPED_ROUTES = getGroupedNavRoutes();
-const GROUP_ORDER: NavGroupId[] = ['main', 'content', 'writing'];
+// Flat nav list — no section headings. Every admin page is one click away.
+const NAV_ROUTES = ROUTES.filter((r) => r.inSidebar);
 
 interface AdminSidebarProps {
   userEmail: string;
@@ -138,23 +137,15 @@ const SidebarContent = memo(function SidebarContent({ userEmail }: AdminSidebarP
           padding: '0.5rem 0.5rem',
         }}
       >
-        {GROUP_ORDER.map((groupId) => {
-          const routes = GROUPED_ROUTES[groupId];
-          if (!routes?.length) return null;
-          return (
-            <SidebarGroup key={groupId} label={NAV_GROUPS[groupId] || undefined}>
-              {routes.map((route) => (
-                <SidebarItem
-                  key={route.path}
-                  href={route.path}
-                  label={route.label}
-                  icon={route.icon}
-                  exact={route.exact}
-                />
-              ))}
-            </SidebarGroup>
-          );
-        })}
+        {NAV_ROUTES.map((route) => (
+          <SidebarItem
+            key={route.path}
+            href={route.path}
+            label={route.label}
+            icon={route.icon}
+            exact={route.exact}
+          />
+        ))}
       </nav>
 
       <SidebarFooter userEmail={userEmail} />

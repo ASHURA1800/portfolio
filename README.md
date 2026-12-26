@@ -11,7 +11,7 @@ A self-hosted developer portfolio with a full content management system. Everyth
 - **Blog** — write and publish articles with ISR (content appears within 60 s of publish)
 - **Project case studies** — per-project detail pages at `/projects/:slug`
 - **Contact form** — rate-limited with email notification and auto-reply
-- **File uploads** — images and resume stored on Vercel Blob
+- **Media** — image and résumé URLs set in the admin (no file storage)
 - **GitHub stats** — live repo stats fetched from the GitHub API
 - **Analytics** — simple event tracking (page views, project clicks, resume downloads)
 - **First-run setup** — `/setup` creates the owner account on a fresh deploy
@@ -29,7 +29,7 @@ A self-hosted developer portfolio with a full content management system. Everyth
 | Styling | Tailwind CSS v4 |
 | Database | Neon (serverless PostgreSQL) |
 | ORM | Drizzle ORM |
-| Storage | Vercel Blob |
+| Storage | None (URL inputs) |
 | Auth | JWT (jose) + bcrypt |
 | Email | Nodemailer (SMTP) |
 | Deployment | Vercel |
@@ -55,11 +55,9 @@ Next.js App Router (Vercel Edge + Node.js)
     │   ├── auth/             JWT signing/verification, session helpers
     │   ├── content/          Server-only DB query helpers
     │   ├── services/         Email (nodemailer), API response helpers
-    │   ├── storage/          Vercel Blob upload/delete
     │   └── validation/       Zod schemas, rate limiter
     │
     └── Neon PostgreSQL ◄──── Drizzle migrations (drizzle/)
-        Vercel Blob  ◄──────── File uploads (images, resume)
 ```
 
 **Data flow:**
@@ -101,10 +99,8 @@ portfolio/
 │   │   ├── learnings/
 │   │   ├── profile/
 │   │   ├── projects/
-│   │   ├── resume/download/  Blob redirect + analytics
 │   │   ├── roadmap/
 │   │   ├── skills/
-│   │   ├── storage/[bucket]/ File upload/delete (admin only)
 │   │   └── testimonials/
 │   ├── blog/                 Blog listing + [slug] detail
 │   ├── projects/[slug]/      Case study pages
@@ -159,7 +155,7 @@ Copy `.env.example` to `.env.local` and fill in every value.
 | `JWT_SECRET` | ✅ | 32+ byte random secret (`openssl rand -base64 32`) |
 | `ADMIN_EMAIL` | ✅ | Admin email address |
 | `ADMIN_PASSWORD_HASH` | ⬜ | bcrypt hash — used by seed migration; omit to use `/setup` |
-| `BLOB_READ_WRITE_TOKEN` | ✅ | Vercel Blob token |
+
 | `NEXT_PUBLIC_SITE_URL` | ✅ | Production URL (e.g. `https://yourname.vercel.app`) |
 | `SMTP_HOST` | ⬜ | SMTP server — contact emails disabled when absent |
 | `SMTP_PORT` | ⬜ | Usually `587` |

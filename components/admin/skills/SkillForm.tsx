@@ -67,10 +67,9 @@ export function SkillForm({ open, editing, form, saving, error, onChange, onSubm
             />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input label="Years" value={form.years} onChange={(e) => onChange('years', e.target.value)} placeholder="3+ years" />
             <Input label="Icon (emoji)" value={form.icon} onChange={(e) => onChange('icon', e.target.value)} placeholder="⚡" maxLength={4} />
-            <Input label="Order" type="number" value={form.order_index} onChange={(e) => onChange('order_index', Number(e.target.value))} />
           </div>
 
           <Textarea label="Context" rows={2} value={form.context} onChange={(e) => onChange('context', e.target.value)} placeholder="Where and how you've used this." />

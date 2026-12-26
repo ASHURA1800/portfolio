@@ -8,7 +8,6 @@ import { Textarea } from '@/components/admin/ui/Textarea';
 import { Button } from '@/components/admin/ui/Button';
 import { Switch } from '@/components/admin/ui/Switch';
 import { TagInput } from '@/components/admin/ui/TagInput';
-import { ImageUploader } from '@/components/admin/projects/ImageUploader';
 import { Alert } from '@/components/admin/ui/Alert';
 
 export interface CertFormState {
@@ -52,16 +51,14 @@ interface CertificationFormProps {
   editing: boolean;
   form: CertFormState;
   saving: boolean;
-  uploading: boolean;
   error: string;
   onChange: <K extends keyof CertFormState>(key: K, value: CertFormState[K]) => void;
-  onUpload: (file: File) => void;
   onSubmit: (e: React.FormEvent) => void;
   onCancel: () => void;
 }
 
 /** Slide-down create/edit form for a certification entry. */
-export function CertificationForm({ open, editing, form, saving, uploading, error, onChange, onUpload, onSubmit, onCancel }: CertificationFormProps) {
+export function CertificationForm({ open, editing, form, saving, error, onChange, onSubmit, onCancel }: CertificationFormProps) {
   return (
     <AnimatePresence>
       {open && (
@@ -81,27 +78,24 @@ export function CertificationForm({ open, editing, form, saving, uploading, erro
 
           <Textarea label="Description" rows={3} value={form.description} onChange={(e) => onChange('description', e.target.value)} placeholder="What this credential covers." />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input label="Icon (emoji)" value={form.icon} onChange={(e) => onChange('icon', e.target.value)} placeholder="🏆" maxLength={4} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input label="Issued date" type="date" value={form.issued_date} onChange={(e) => onChange('issued_date', e.target.value)} />
-            <Input label="Expiry date" type="date" value={form.expiry_date} onChange={(e) => onChange('expiry_date', e.target.value)} hint="Leave blank if it doesn't expire" />
+            <Input label="Credential URL" value={form.credential_url} onChange={(e) => onChange('credential_url', e.target.value)} placeholder="https://credly.com/..." />
           </div>
 
-          <Input label="Credential URL" value={form.credential_url} onChange={(e) => onChange('credential_url', e.target.value)} placeholder="https://credly.com/..." />
-
-          <ImageUploader
-            label="Badge image"
+          <Input
+            label="Badge image URL"
+            type="url"
             value={form.image}
-            uploading={uploading}
-            onFiles={(files) => files[0] && onUpload(files[0])}
-            onRemove={() => onChange('image', '')}
+            onChange={(e) => onChange('image', e.target.value)}
+            placeholder="https://example.com/badge.png"
+            hint="Link to a badge image"
           />
 
           <TagInput label="Skills" values={form.skills} onChange={(v) => onChange('skills', v)} placeholder="Add a skill and press Enter" />
 
           <div className="flex items-center gap-6">
             <Switch label="Featured" checked={form.is_featured} onChange={(e) => onChange('is_featured', e.target.checked)} />
-            <Input label="Order" type="number" value={form.order_index} onChange={(e) => onChange('order_index', Number(e.target.value))} containerClassName="w-28" />
           </div>
 
           <div className="flex gap-3 pt-2">

@@ -275,27 +275,3 @@ export const paginationSchema = z.object({
 /** Returns true when s matches the standard 8-4-4-4-12 UUID format. */
 export const isUUID = (s: string): boolean =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
-
-// ─── Storage upload ───────────────────────────────────────────────────────────
-
-export const ALLOWED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-  // SVG intentionally excluded: SVG files can contain <script> tags and event
-  // handlers that execute in-browser when served directly or embedded, creating
-  // a stored XSS vector.
-] as const;
-
-export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
-
-export const STORAGE_BUCKETS = [
-  'projects',
-  'blogs',
-  'certifications',
-  'avatars',
-  'resume',
-] as const;
-
-export type StorageBucket = (typeof STORAGE_BUCKETS)[number];

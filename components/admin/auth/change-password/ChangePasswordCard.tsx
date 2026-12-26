@@ -8,6 +8,7 @@ import { PasswordStrengthMeter } from '@/components/admin/auth/recovery/Password
 import { ErrorCard } from '@/components/admin/auth/recovery/ErrorCard';
 import { PasswordChecklist } from './PasswordChecklist';
 import { SuccessBanner } from './SuccessBanner';
+import { adminFetch } from '@/lib/admin/admin-fetch';
 
 /**
  * ChangePasswordCard
@@ -43,7 +44,7 @@ export function ChangePasswordCard() {
     setSuccess('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/change-password', {
+      const res = await adminFetch('/api/auth/change-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword, newPassword, confirmPassword }),

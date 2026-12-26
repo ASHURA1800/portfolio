@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react';
 import type { Skill } from '@/types';
 import { staggerItem } from '@/components/admin/ui/motion-presets';
 
@@ -9,13 +9,14 @@ interface SkillCardProps {
   skill: Skill;
   onEdit: (s: Skill) => void;
   onDelete: (s: Skill) => void;
+  onMoveUp?: () => void;
+  onMoveDown?: () => void;
   index: number;
 }
 
 /** Single skill card styled as a Pokemon trading card. */
-export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
+export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: SkillCardProps) {
   const proficiency = skill.proficiency;
-  const hpClass = proficiency >= 70 ? 'pkmn-hp-fill--high' : proficiency >= 40 ? 'pkmn-hp-fill--mid' : 'pkmn-hp-fill--low';
 
   // Map categories to Pokemon types for visual variety
   const typeMap: Record<string, string> = {
@@ -97,6 +98,28 @@ export function SkillCard({ skill, onEdit, onDelete }: SkillCardProps) {
           </h3>
         </div>
         <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+          {onMoveUp && (
+            <button
+              type="button"
+              onClick={onMoveUp}
+              style={{ width: '32px', height: '32px', borderRadius: '8px', border: '2px solid #1a1a2e', background: '#fffef7', color: '#1a1a2e', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              aria-label="Move up"
+              title="Move up"
+            >
+              <ChevronUp size={14} />
+            </button>
+          )}
+          {onMoveDown && (
+            <button
+              type="button"
+              onClick={onMoveDown}
+              style={{ width: '32px', height: '32px', borderRadius: '8px', border: '2px solid #1a1a2e', background: '#fffef7', color: '#1a1a2e', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              aria-label="Move down"
+              title="Move down"
+            >
+              <ChevronDown size={14} />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onEdit(skill)}

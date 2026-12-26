@@ -35,18 +35,21 @@ input[type='search'] {
 /* CRITICAL: Override body styles when admin-shell is present               */
 /* The globals.css sets body to dark theme. This fixes it for admin pages. */
 /* ====================================================================== */
-body:has(.admin-shell) {
+body:has(.admin-shell),
+body:has(.admin-root) {
   background: linear-gradient(180deg,
     #cdeaf8 0%, #dceff3 30%, #e8f2ec 52%, #dcecd4 74%, #c7e2bb 100%) !important;
   color: #1a1a2e !important;
 }
 
-body:has(.admin-shell)::before {
+body:has(.admin-shell)::before,
+body:has(.admin-root)::before {
   display: none !important;
 }
 
 /* Also fix the html element when admin is active */
-html:has(body .admin-shell) {
+html:has(body .admin-shell),
+html:has(body .admin-root) {
   background: #cdeaf8 !important;
 }
 
@@ -145,13 +148,19 @@ html:has(body .admin-shell) {
 /* OVERRIDE GLOBAL --color-* VARIABLES FOR ADMIN PANEL                     */
 /* These MUST use hardcoded values, NOT var() references to globals.css    */
 /* ====================================================================== */
-.admin-shell {
+/* Applied to the whole /admin tree (.admin-root) so /admin/login and anything
+   portaled to <body> (drawers, modals, dialogs) get the light Pokemon tokens
+   instead of falling back to the dark public theme in globals.css. */
+.admin-shell,
+.admin-root,
+body:has(.admin-shell),
+body:has(.admin-root) {
   --color-bg: #f0f4f8 !important;
   --color-bg-elevated: #e2eef7 !important;
   --color-surface: #fffef7 !important;
   --color-surface-hover: #f6f8fa !important;
   --color-card: #fffef7 !important;
-  --color-overlay: #f0f4f8 !important;
+  --color-overlay: #1a1a2e !important;
 
   --color-border: rgba(43, 53, 96, 0.1) !important;
   --color-border-hover: rgba(43, 53, 96, 0.2) !important;
@@ -1558,6 +1567,8 @@ html:has(body .admin-shell) {
 .pkmn-section-header {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1.5rem;
 }

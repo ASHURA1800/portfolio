@@ -1,14 +1,10 @@
 'use client';
 
-import { useCallback } from 'react';
 import { motion } from 'motion/react';
 import { PanelLeft } from 'lucide-react';
 import { useSidebar } from './SidebarContext';
 import Breadcrumb from './Breadcrumb';
 import ProfileDropdown from './ProfileDropdown';
-import CommandPalette from './CommandPalette';
-import QuickActions from './QuickActions';
-import { ThemeToggle } from './ThemeToggle';
 import { useScrolled } from './useScrolled';
 
 interface TopNavbarProps {
@@ -57,14 +53,6 @@ export default function TopNavbar({ userEmail }: TopNavbarProps) {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-        <div className="hidden sm:block">
-          <CommandPalette />
-        </div>
-
-        <QuickActions />
-
-        <ThemeToggle />
-
         <ProfileDropdown userEmail={userEmail} />
       </div>
     </header>

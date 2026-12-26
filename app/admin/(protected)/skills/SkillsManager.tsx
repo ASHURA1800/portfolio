@@ -7,6 +7,9 @@ import type { Skill, SkillCategory } from '@/types';
 import { skillCategories } from '@/lib/content/skills';
 import { SkillCard } from '@/components/admin/skills/SkillCard';
 import { SkillForm, type SkillFormState } from '@/components/admin/skills/SkillForm';
+import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
+import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
+import { moveItemUpDown, sortedByOrder } from '@/lib/admin/reorder';
 
 const EMPTY_FORM: SkillFormState = {
   name: '', category: 'Frontend', proficiency: 70,
@@ -29,6 +32,7 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
   const [showForm, setShowForm] = useState(false);
   const [activeCategory, setActiveCategory] = useState<SkillCategory | 'All'>('All');
   const [search, setSearch] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<Skill | null>(null);
 
   const set = <K extends keyof SkillFormState>(k: K, v: SkillFormState[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -43,7 +47,7 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
     setSaving(true); setError('');
     const url = editingId ? `/api/skills/${editingId}` : '/api/skills';
     try {
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method: editingId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -58,22 +62,43 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
       const saved = data.data as Skill;
       setItems((prev) => editingId ? prev.map((x) => x.id === saved.id ? saved : x) : [...prev, saved]);
       resetForm();
-    } catch { setError('Save failed. Check your connection.'); }
-    finally { setSaving(false); }
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Save failed. Check your connection.');
+    } finally { setSaving(false); }
   };
 
-  const handleDelete = async (s: Skill) => {
-    if (!confirm(`Delete "${s.name}"?`)) return;
+  const confirmDelete = async () => {
+    const s = deleteTarget;
+    if (!s) return;
     const prev = items;
     setItems((list) => list.filter((x) => x.id !== s.id));
     try {
-      const res = await fetch(`/api/skills/${s.id}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/skills/${s.id}`, { method: 'DELETE' });
       if (!res.ok) throw new Error();
       if (editingId === s.id) resetForm();
-    } catch { setItems(prev); setError('Delete failed.'); }
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setItems(prev);
+      setError('Delete failed.');
+    }
   };
 
-  // Category counts
+  const handleMove = async (s: Skill, dir: -1 | 1) => {
+    const ordered = sortedByOrder(items);
+    const idx = ordered.findIndex((x) => x.id === s.id);
+    if (idx < 0) return;
+    try {
+      const next = await moveItemUpDown(ordered, idx, dir, '/api/skills');
+      if (!next) return;
+      const byId = new Map(next.map((x) => [x.id, x.order_index]));
+      setItems((prev) => prev.map((x) => (byId.has(x.id) ? { ...x, order_index: byId.get(x.id)! } : x)));
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setError('Could not reorder skills.');
+    }
+  };
+
   const counts = useMemo(() => {
     const map: Record<string, number> = { All: items.length };
     for (const c of skillCategories) {
@@ -92,12 +117,11 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
         s.category.toLowerCase().includes(q)
       );
     }
-    return list.sort((a, b) => a.order_index - b.order_index || a.name.localeCompare(b.name));
+    return [...list].sort((a, b) => a.order_index - b.order_index || a.name.localeCompare(b.name));
   }, [items, activeCategory, search]);
 
   return (
     <div>
-      {/* ── Page header ──────────────────────────────────── */}
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Skills</h1>
@@ -114,16 +138,13 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
         </button>
       </div>
 
-      {/* ── Slide-down form ──────────────────────────────── */}
       <SkillForm
         open={showForm} editing={!!editingId} form={form}
         saving={saving} error={error}
         onChange={set} onSubmit={handleSubmit} onCancel={resetForm}
       />
 
-      {/* ── Toolbar: search + category tabs ─────────────── */}
       <div className="admin-toolbar">
-        {/* Search */}
         <div className="admin-search-wrap">
           <Search size={13} className="admin-search-icon" />
           <input
@@ -135,7 +156,6 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
           />
         </div>
 
-        {/* Category tabs */}
         <div className="admin-tab-group">
           {(['All', ...skillCategories] as const).map((cat) => {
             const active = activeCategory === cat;
@@ -153,7 +173,6 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
         </div>
       </div>
 
-      {/* ── Grid ─────────────────────────────────────────── */}
       {filtered.length === 0 ? (
         <div className="admin-empty">
           <div className="admin-empty-icon">⚡</div>
@@ -163,11 +182,27 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
         <div className="admin-grid-auto">
           <AnimatePresence mode="popLayout">
             {filtered.map((s, i) => (
-              <SkillCard key={s.id} skill={s} onEdit={startEdit} onDelete={handleDelete} index={i} />
+              <SkillCard
+                key={s.id}
+                skill={s}
+                onEdit={startEdit}
+                onDelete={setDeleteTarget}
+                onMoveUp={() => handleMove(s, -1)}
+                onMoveDown={() => handleMove(s, 1)}
+                index={i}
+              />
             ))}
           </AnimatePresence>
         </div>
       )}
+
+      <DeleteDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        itemName={deleteTarget?.name ?? ''}
+        itemType="skill"
+      />
     </div>
   );
 }

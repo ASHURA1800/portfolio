@@ -52,7 +52,7 @@ export const FloatingField = forwardRef<HTMLInputElement, FloatingFieldProps>(fu
             onBlur?.(e);
           }}
           className={cn(
-            'peer w-full h-14 bg-[var(--color-surface)] border rounded-[var(--radius-md)] px-3.5 pt-[1.6rem] pb-1.5 text-sm text-[var(--color-ink)] leading-tight',
+            'peer w-full h-14 bg-[var(--color-surface)] border rounded-[var(--radius-md)] px-3.5 pt-7 pb-1.5 text-sm text-[var(--color-ink)] leading-tight',
             'transition-colors duration-[var(--admin-duration-fast)]',
             'focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-500)]/40 focus:border-[var(--color-accent-500)]',
             'disabled:opacity-50 disabled:cursor-not-allowed',
@@ -64,7 +64,7 @@ export const FloatingField = forwardRef<HTMLInputElement, FloatingFieldProps>(fu
         <motion.label
           htmlFor={fieldId}
           className="absolute left-3.5 pointer-events-none text-[var(--color-faint)] origin-left leading-none"
-          animate={floated ? { top: '0.6rem', fontSize: '0.6875rem', y: 0 } : { top: '50%', fontSize: '0.875rem', y: '-50%' }}
+          animate={floated ? { top: '0.55rem', fontSize: '0.6875rem', y: 0 } : { top: '50%', fontSize: '0.875rem', y: '-50%' }}
           transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
         >
           {label}

@@ -69,7 +69,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           // color-scheme: dark makes native option-list rendering (incl. on
           // Windows/Chrome) use dark chrome automatically — no per-<option>
           // background hack needed, unlike the bg-gray-900 fragile pattern.
-          style={{ colorScheme: 'dark' }}
+          style={{ colorScheme: 'light' }}
           className={cn(
             'w-full appearance-none bg-[var(--color-surface)] border rounded-[var(--radius-md)] text-[var(--color-ink)]',
             'transition-colors duration-[var(--admin-duration-fast)]',
