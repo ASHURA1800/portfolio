@@ -5,7 +5,6 @@ import type { Metadata } from 'next';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Code } from 'lucide-react';
 import { getProjectBySlug, getCaseStudySlugs, getProjects } from '@/lib/content';
 import type { ProjectStatus } from '@/types';
-import { Button } from '@/components/ui/Button';
 import { CountUp } from '@/components/ui/CountUp';
 
 const STATUS_LABEL: Record<ProjectStatus, string> = {
@@ -216,19 +215,24 @@ export default async function ProjectDetailPage({
         {(project.live_url || project.github_url) && (
           <div className="flex flex-wrap items-center gap-3">
             {project.live_url && (
-              <Button
+              <a
                 href={project.live_url}
-                external
-                icon={<ArrowUpRight size={15} />}
-                iconPosition="right"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-[#1a1a2e] bg-[#e3350d] px-4 py-2.5 text-sm font-bold text-white shadow-[3px_3px_0_#1a1a2e] transition-transform hover:-translate-y-0.5"
               >
-                Live demo
-              </Button>
+                Live demo <ArrowUpRight size={15} />
+              </a>
             )}
             {project.github_url && (
-              <Button href={project.github_url} external variant="secondary" icon={<Code size={15} />}>
-                View code
-              </Button>
+              <a
+                href={project.github_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border-2 border-[#1a1a2e] bg-[#fffef7] px-4 py-2.5 text-sm font-bold text-[#2b3560] shadow-[3px_3px_0_#1a1a2e] transition-transform hover:-translate-y-0.5"
+              >
+                <Code size={15} /> View code
+              </a>
             )}
           </div>
         )}

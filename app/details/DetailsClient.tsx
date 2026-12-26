@@ -66,9 +66,9 @@ export default function DetailsClient({ profile, skills, experience, projects }:
                 alt={displayName}
                 width={200}
                 height={200}
+                priority
                 style={{ objectFit: 'contain' }}
               />
-              <div className="pdx-photo"><span>★</span></div>
               <div className="side-stats" aria-hidden="true">
                 <span className="side-stat ht"><i>HT</i>5&apos;11&quot;</span>
                 <span className="side-stat wt"><i>WT</i>67 kg</span>
@@ -298,6 +298,8 @@ export default function DetailsClient({ profile, skills, experience, projects }:
         @keyframes drift { from { margin-left: -180px; } to { margin-left: 105vw; } }
 
         .site {
+          position: relative;
+          z-index: 1;
           max-width: 1080px;
           margin: 0 auto;
           padding: 40px 32px 72px;
@@ -396,13 +398,6 @@ export default function DetailsClient({ profile, skills, experience, projects }:
         .side-stat i { font-style: normal; font-size: 10px; opacity: .7; font-weight: 800; letter-spacing: .05em; }
         .side-stat.ht { left: 12px; }
         .side-stat.wt { right: 12px; }
-        .pdx-photo {
-          position: relative; z-index: 1;
-          width: 130px; height: 130px; border-radius: 50%;
-          background: #fff; display: grid; place-items: center;
-          box-shadow: 0 10px 24px rgba(31,45,71,.14); overflow: hidden;
-        }
-        .pdx-photo span { font-size: 52px; color: #bcd6c6; }
         .side-name {
           font-family: "Poppins", sans-serif; font-weight: 700;
           font-size: 23px; color: #2b3560;
@@ -589,7 +584,7 @@ export default function DetailsClient({ profile, skills, experience, projects }:
         @media (max-width: 820px) {
           .site { grid-template-columns: 1fr; padding: 24px 18px 56px; }
           .side { position: static; min-width: 0; }
-          .main { padding: 8px 20px 16px; min-width: 0; }
+          .main { padding: 0; min-width: 0; }
           .pdx-projects { grid-template-columns: 1fr; }
           .xp { flex-direction: column; gap: 16px; align-items: stretch; }
           .xp-tabs {
