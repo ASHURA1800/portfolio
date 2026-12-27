@@ -185,6 +185,8 @@ export const profile = pgTable(
     title: text('title').notNull().default(''),
     current_work: text('current_work').notNull().default(''),
     location: text('location').notNull().default(''),
+    height: text('height').notNull().default(''),
+    weight: text('weight').notNull().default(''),
     avatar: text('avatar').notNull().default(''),
     resume: text('resume').notNull().default(''),
     linkedin: text('linkedin').notNull().default(''),

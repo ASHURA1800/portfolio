@@ -190,6 +190,8 @@ export const profileSchema = z.object({
   title: z.string().trim().max(120).optional(),
   current_work: z.string().trim().max(200).optional(),
   location: z.string().trim().max(120).optional(),
+  height: z.string().trim().max(40).optional(),
+  weight: z.string().trim().max(40).optional(),
   avatar: imageOrEmpty('Invalid avatar URL'),
   resume: urlOrEmpty('Invalid resume URL'),
   linkedin: urlOrEmpty('Invalid LinkedIn URL'),

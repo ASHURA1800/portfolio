@@ -164,6 +164,8 @@ export interface Profile {
   title: string;
   currentWork: string;
   location: string;
+  height: string;
+  weight: string;
   avatar: string;
   resume: string;
   linkedin: string;

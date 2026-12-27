@@ -14,14 +14,14 @@ import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
 
 interface ProfileForm {
   name: string; username: string; github: string; email: string; bio: string; title: string;
-  current_work: string; location: string; avatar: string; resume: string; linkedin: string;
+  current_work: string; location: string; height: string; weight: string; avatar: string; resume: string; linkedin: string;
   twitter: string; website: string; about_journey: string; about_current_focus: string;
   about_philosophy: string; about_learning: string; note: string; contact_note: string;
   skills_note: string; blog_intro: string;
 }
 
 const FIELDS: (keyof ProfileForm)[] = [
-  'name', 'username', 'github', 'email', 'bio', 'title', 'current_work', 'location', 'avatar',
+  'name', 'username', 'github', 'email', 'bio', 'title', 'current_work', 'location', 'height', 'weight', 'avatar',
   'resume', 'linkedin', 'twitter', 'website', 'about_journey', 'about_current_focus',
   'about_philosophy', 'about_learning', 'note', 'contact_note', 'skills_note', 'blog_intro',
 ];
@@ -117,6 +117,8 @@ export default function ProfileManager({ initial }: ProfileManagerProps) {
               <FloatingField label="Title" value={form.title} onChange={(e) => set('title', e.target.value)} maxLength={100} showCount />
               <FloatingField label="Current work" value={form.current_work} onChange={(e) => set('current_work', e.target.value)} />
               <FloatingField label="Location" value={form.location} onChange={(e) => set('location', e.target.value)} />
+              <FloatingField label="Height" value={form.height} onChange={(e) => set('height', e.target.value)} hint="For the details card, e.g. 5'11&quot;" />
+              <FloatingField label="Weight" value={form.weight} onChange={(e) => set('weight', e.target.value)} hint="For the details card, e.g. 67 kg" />
               <FloatingField label="Email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
             </div>
             <FloatingTextarea

@@ -28,7 +28,7 @@ export { skillCategories, skillsByCategory } from './skills';
 
 export const EMPTY_PROFILE: Profile = {
   name: '', username: '', github: '', email: '', bio: '', title: '',
-  currentWork: '', location: '', avatar: '', resume: '', linkedin: '',
+  currentWork: '', location: '', height: '', weight: '', avatar: '', resume: '', linkedin: '',
   twitter: '', website: '',
   about: { journey: '', currentFocus: '', philosophy: '', learning: '' },
   note: '', contactNote: '', skillsNote: '', blogIntro: '',
@@ -46,6 +46,8 @@ function mapProfile(row: ProfileRow): Profile {
     title: row.title,
     currentWork: row.current_work,
     location: row.location,
+    height: row.height,
+    weight: row.weight,
     avatar: row.avatar,
     resume: row.resume,
     linkedin: row.linkedin,

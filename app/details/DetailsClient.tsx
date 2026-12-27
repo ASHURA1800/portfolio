@@ -78,8 +78,8 @@ export default function DetailsClient({ profile, skills, experience, projects, c
                 decoding="async"
               />
               <div className="side-stats" aria-hidden="true">
-                <span className="side-stat ht"><i>HT</i>5&apos;11&quot;</span>
-                <span className="side-stat wt"><i>WT</i>67 kg</span>
+                <span className="side-stat ht"><i>HT</i>{profile.height || "5'11\""}</span>
+                <span className="side-stat wt"><i>WT</i>{profile.weight || "67 kg"}</span>
               </div>
             </div>
             <h1 className="side-name">{displayName}</h1>
@@ -322,7 +322,7 @@ export default function DetailsClient({ profile, skills, experience, projects, c
         <footer className="legal">
           {profile.note && <p>{profile.note}</p>}
           <p>Pokémon © Nintendo, Game Freak &amp; The Pokémon Company. An unofficial fan project.</p>
-          <p>© 2026 {displayName}. Writing, art &amp; code are mine, made with love. No personal data collected.</p>
+          <p>© 2026 ASHURA1800. Writing, art &amp; code are mine, made with love. No personal data collected.</p>
           <p className="legal-sign">ASHURA1800 💛</p>
         </footer>
       </main>
