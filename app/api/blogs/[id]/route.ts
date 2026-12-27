@@ -2,8 +2,10 @@ import { NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db, blogs } from '@/lib/db';
 import { blogSchema, isUUID } from '@/lib/validation/schemas';
+import { parsePartial } from '@/lib/validation/partial';
 import { ok, err, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { revalidateBlogPages } from '@/lib/services/revalidate';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -44,17 +46,24 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   let body: unknown;
   try { body = await req.json(); } catch { return err('Invalid JSON'); }
 
-  const parsed = blogSchema.partial().safeParse(body);
+  const parsed = parsePartial(blogSchema, body);
   if (!parsed.success) return validationError(parsed.error);
 
   try {
+    const [existing] = await db
+      .select({ id: blogs.id, slug: blogs.slug })
+      .from(blogs)
+      .where(eq(blogs.id, id))
+      .limit(1);
+    if (!existing) return err('Blog not found', 404);
+
     const [data] = await db
       .update(blogs)
       .set({ ...parsed.data, updated_at: new Date() })
       .where(eq(blogs.id, id))
       .returning();
 
-    if (!data) return err('Blog not found', 404);
+    revalidateBlogPages(existing.slug, data.slug);
     return ok(data, 'Blog updated');
   } catch (e) {
     if ((e as { code?: string }).code === '23505') {
@@ -77,9 +86,10 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     const [deleted] = await db
       .delete(blogs)
       .where(eq(blogs.id, id))
-      .returning({ id: blogs.id });
+      .returning({ id: blogs.id, slug: blogs.slug });
 
     if (!deleted) return err('Blog not found', 404);
+    revalidateBlogPages(deleted.slug);
     return ok(null, 'Blog deleted');
   } catch (e) {
     console.error('[Blogs] Delete failed:', e);

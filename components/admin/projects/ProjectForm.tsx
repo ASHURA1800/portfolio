@@ -8,20 +8,19 @@ import type { ProjectStatus, ProjectMetric } from '@/types';
 import { backdropFade, drawerSlide } from '@/components/admin/ui/motion-presets';
 import { useFocusTrap } from '@/components/admin/ui/useFocusTrap';
 import { FloatingField } from '@/components/admin/profile/FloatingField';
-import { FloatingTextarea } from '@/components/admin/profile/FloatingTextarea';
 import { Input } from '@/components/admin/ui/Input';
 import { Select } from '@/components/admin/ui/Select';
 import { Switch } from '@/components/admin/ui/Switch';
 import { Button } from '@/components/admin/ui/Button';
+import { ImageUploader } from '@/components/admin/ui/ImageUploader';
 import { IconButton } from '@/components/admin/ui/IconButton';
 import { Alert } from '@/components/admin/ui/Alert';
 import { ProjectTags } from './ProjectTags';
-import { TagInput } from '@/components/admin/ui/TagInput';
 
 const STATUSES: ProjectStatus[] = ['live', 'in-progress', 'archived', 'concept'];
 const STATUS_OPTIONS = STATUSES.map((s) => ({ value: s, label: s }));
 
-// Unchanged from the audited ProjectsManager.
+// Hidden case-study fields stay in the form state so existing rows keep their data.
 export interface FormState {
   title: string; slug: string; description: string; problem: string; solution: string;
   long_description: string; stack_reasoning: string; image: string; tech_stack: string[];
@@ -41,12 +40,7 @@ export interface ProjectFormProps {
   onClose: () => void;
 }
 
-/** Wide slide-over editing panel. All form state, upload calls, and the
- *  submit handler are owned by the parent (ProjectsManager) exactly as in
- *  the audited original — this component only renders the fields. Built
- *  on the same backdropFade/drawerSlide motion presets the real Drawer
- *  component uses, at a wider max-width since this form has ~20 fields
- *  plus tag/metric/image editors. */
+/** Simple slide-over panel for a project: title, description, stack, links, cover. */
 export function ProjectForm({
   open,
   editingId,
@@ -62,11 +56,6 @@ export function ProjectForm({
   const titleId = useId();
   const handleClose = useCallback(() => onClose(), [onClose]);
   const containerRef = useFocusTrap<HTMLDivElement>(open, handleClose);
-
-  const setMetric = (i: number, key: keyof ProjectMetric, value: string) =>
-    set('metrics', form.metrics.map((m, idx) => (idx === i ? { ...m, [key]: value } : m)));
-  const addMetric = () => set('metrics', [...form.metrics, { label: '', value: '' }]);
-  const removeMetric = (i: number) => set('metrics', form.metrics.filter((_, idx) => idx !== i));
 
   if (!mounted) return null;
 
@@ -91,7 +80,7 @@ export function ProjectForm({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute right-0 top-0 h-full w-full max-w-3xl bg-[var(--color-bg)] border-l border-[var(--color-border)] shadow-2xl flex flex-col"
+            className="absolute right-0 top-0 h-full w-full max-w-2xl bg-[var(--color-bg)] border-l border-[var(--color-border)] shadow-2xl flex flex-col"
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--color-border)] shrink-0">
               <h2 id={titleId} className="text-[var(--color-ink)] font-semibold">
@@ -109,21 +98,9 @@ export function ProjectForm({
                 )}
               </AnimatePresence>
 
-              <div className="flex flex-wrap gap-6">
-                <Switch label="Featured" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
-                <Switch label="Case study" description="Adds a public case-study page (needs a slug)" checked={form.case_study} onChange={(e) => set('case_study', e.target.checked)} />
-              </div>
+              <Switch label="Featured" checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FloatingField label="Title" required value={form.title} onChange={(e) => set('title', e.target.value)} />
-                <FloatingField
-                  label="Slug"
-                  hint="for /projects/<slug>"
-                  value={form.slug}
-                  onChange={(e) => set('slug', e.target.value)}
-                  placeholder="my-project"
-                />
-              </div>
+              <FloatingField label="Title" required value={form.title} onChange={(e) => set('title', e.target.value)} />
 
               <FloatingField
                 label="Short description"
@@ -132,30 +109,6 @@ export function ProjectForm({
                 maxLength={160}
                 showCount
               />
-
-              {form.case_study && (
-                <>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FloatingTextarea label="Problem" value={form.problem} onChange={(e) => set('problem', e.target.value)} />
-                    <FloatingTextarea label="Solution" value={form.solution} onChange={(e) => set('solution', e.target.value)} />
-                  </div>
-
-                  <FloatingTextarea
-                    label="Long description"
-                    hint="Case study page body"
-                    rows={4}
-                    value={form.long_description}
-                    onChange={(e) => set('long_description', e.target.value)}
-                  />
-                  <FloatingTextarea
-                    label="Stack reasoning"
-                    hint="Why this stack"
-                    rows={2}
-                    value={form.stack_reasoning}
-                    onChange={(e) => set('stack_reasoning', e.target.value)}
-                  />
-                </>
-              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                 <Input label="Category" size="lg" value={form.category} onChange={(e) => set('category', e.target.value)} placeholder="FinTech" />
@@ -167,7 +120,6 @@ export function ProjectForm({
                   options={STATUS_OPTIONS}
                 />
                 <Input label="Year" size="lg" value={form.year} onChange={(e) => set('year', e.target.value)} placeholder="2025" />
-                {/* Order hidden from UI — backend/validation unchanged */}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -177,45 +129,11 @@ export function ProjectForm({
 
               <ProjectTags label="Tech stack" tags={form.tech_stack} onChange={(t) => set('tech_stack', t)} placeholder="Add a technology" />
 
-              {form.case_study && (
-                <>
-                  <ProjectTags label="Learnings" tags={form.learnings} onChange={(t) => set('learnings', t)} placeholder="Add a learning" />
-                  <ProjectTags label="Challenges" tags={form.challenges} onChange={(t) => set('challenges', t)} placeholder="Add a challenge" />
-
-                  <div className="flex flex-col gap-2">
-                    <label className="text-xs text-[var(--color-faint)] font-medium">Metrics</label>
-                    <div className="flex flex-col gap-2">
-                      {form.metrics.map((m, i) => (
-                        <div key={i} className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
-                          <FloatingField label="Label" value={m.label} onChange={(e) => setMetric(i, 'label', e.target.value)} placeholder="Users" />
-                          <FloatingField label="Value" value={m.value} onChange={(e) => setMetric(i, 'value', e.target.value)} placeholder="10k" />
-                          <div className="pb-[3px]">
-                            <IconButton label="Remove metric" icon={<X size={14} />} variant="ghost" onClick={() => removeMetric(i)} />
-                          </div>
-                        </div>
-                      ))}
-                      <Button type="button" variant="ghost" size="sm" onClick={addMetric} className="w-fit">
-                        + Add metric
-                      </Button>
-                    </div>
-                  </div>
-
-                  <TagInput
-                    label="Screenshot URLs"
-                    values={form.screenshots}
-                    onChange={(v) => set('screenshots', v)}
-                    placeholder="Paste an image URL and press Enter"
-                  />
-                </>
-              )}
-
-              <FloatingField
-                label="Cover image URL"
-                type="url"
-                hint="Link to an image"
+              <ImageUploader
+                label="Cover image"
                 value={form.image}
-                onChange={(e) => set('image', e.target.value)}
-                placeholder="https://example.com/cover.png"
+                onChange={(v) => set('image', v)}
+                hint="PNG, JPG, WebP or GIF. Shown at the top of the project card."
               />
 
               <div className="flex gap-3 pt-2 pb-2">

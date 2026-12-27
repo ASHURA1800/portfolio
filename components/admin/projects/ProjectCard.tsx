@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import type { Project } from '@/types';
 import { ProjectActions } from './ProjectActions';
 
@@ -33,12 +32,11 @@ export function ProjectCard({ project, onEdit, onDelete, onToggleFeatured, onMov
       {/* Image frame */}
       <div className="pkmn-image-frame" style={{ height: '140px' }}>
         {project.image ? (
-          <Image 
-            src={project.image} 
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={project.image}
             alt={project.title}
-            width={400}
-            height={140}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
         ) : (
           <div className="pkmn-image-placeholder">

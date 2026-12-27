@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db, testimonials } from '@/lib/db';
 import { testimonialSchema, isUUID } from '@/lib/validation/schemas';
+import { parsePartial } from '@/lib/validation/partial';
 import { ok, err, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
 
@@ -34,7 +35,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   let body: unknown;
   try { body = await req.json(); } catch { return err('Invalid JSON'); }
 
-  const parsed = testimonialSchema.partial().safeParse(body);
+  const parsed = parsePartial(testimonialSchema, body);
   if (!parsed.success) return validationError(parsed.error);
 
   try {

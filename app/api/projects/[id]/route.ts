@@ -2,8 +2,11 @@ import { NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db, projects } from '@/lib/db';
 import { projectSchema, isUUID } from '@/lib/validation/schemas';
+import { parsePartial } from '@/lib/validation/partial';
 import { ok, err, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { uniqueProjectSlug } from '@/lib/projects/slug-db';
+import { revalidateProjectPages } from '@/lib/services/revalidate';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -32,17 +35,30 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   let body: unknown;
   try { body = await req.json(); } catch { return err('Invalid JSON'); }
 
-  const parsed = projectSchema.partial().safeParse(body);
+  const parsed = parsePartial(projectSchema, body);
   if (!parsed.success) return validationError(parsed.error);
 
   try {
+    const [existing] = await db
+      .select({ id: projects.id, slug: projects.slug, title: projects.title })
+      .from(projects)
+      .where(eq(projects.id, id))
+      .limit(1);
+    if (!existing) return err('Project not found', 404);
+
+    const update = { ...parsed.data, updated_at: new Date() };
+    if (!parsed.data.slug) {
+      // Keep an existing slug; create one from the title only when it is missing.
+      update.slug = existing.slug || (await uniqueProjectSlug(parsed.data.title ?? existing.title, id));
+    }
+
     const [data] = await db
       .update(projects)
-      .set({ ...parsed.data, updated_at: new Date() })
+      .set(update)
       .where(eq(projects.id, id))
       .returning();
 
-    if (!data) return err('Project not found', 404);
+    revalidateProjectPages(existing.slug, data.slug);
     return ok(data, 'Project updated');
   } catch (e) {
     console.error('[Projects] Update failed:', e);
@@ -62,9 +78,10 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     const [deleted] = await db
       .delete(projects)
       .where(eq(projects.id, id))
-      .returning({ id: projects.id });
+      .returning({ id: projects.id, slug: projects.slug });
 
     if (!deleted) return err('Project not found', 404);
+    revalidateProjectPages(deleted.slug);
     return ok(null, 'Project deleted');
   } catch (e) {
     console.error('[Projects] Delete failed:', e);

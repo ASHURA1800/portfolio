@@ -8,7 +8,7 @@ import {
 } from '@/components/admin/certifications/CertificationForm';
 import { CertificationGrid } from '@/components/admin/certifications/CertificationGrid';
 import { CertificationPreview } from '@/components/admin/certifications/CertificationPreview';
-import { CertificationToolbar, type FilterOption } from '@/components/admin/certifications/CertificationToolbar';
+import { CertificationToolbar } from '@/components/admin/certifications/CertificationToolbar';
 import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
 import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
 import { moveItemUpDown, sortedByOrder } from '@/lib/admin/reorder';
@@ -40,7 +40,6 @@ export default function CertificationsManager({ initial }: { initial: Certificat
   const [deleteTarget, setDeleteTarget] = useState<Certification | null>(null);
 
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<FilterOption>('all');
 
   const set = <K extends keyof CertFormState>(k: K, v: CertFormState[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -69,23 +68,6 @@ export default function CertificationsManager({ initial }: { initial: Certificat
       if (e instanceof SessionExpiredError) return;
       setError('Save failed. Check your connection and try again.');
     } finally { setSaving(false); }
-  };
-
-  const toggleFeatured = async (c: Certification) => {
-    const next = !c.is_featured;
-    setItems((prev) => prev.map((x) => x.id === c.id ? { ...x, is_featured: next } : x));
-    try {
-      const res = await adminFetch(`/api/certifications/${c.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ is_featured: next }),
-      });
-      if (!res.ok) throw new Error();
-    } catch (e) {
-      if (e instanceof SessionExpiredError) return;
-      setItems((prev) => prev.map((x) => x.id === c.id ? { ...x, is_featured: c.is_featured } : x));
-      setError('Could not update featured state.');
-    }
   };
 
   const confirmDelete = async () => {
@@ -122,8 +104,6 @@ export default function CertificationsManager({ initial }: { initial: Certificat
   const visible = useMemo(() => {
     let list = [...items];
 
-    if (filter === 'featured') list = list.filter((c) => c.is_featured);
-
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter((c) =>
@@ -134,7 +114,7 @@ export default function CertificationsManager({ initial }: { initial: Certificat
     }
 
     return list.sort((a, b) => a.order_index - b.order_index);
-  }, [items, filter, search]);
+  }, [items, search]);
 
   return (
     <div>
@@ -160,17 +140,12 @@ export default function CertificationsManager({ initial }: { initial: Certificat
         onSubmit={handleSubmit} onCancel={resetForm}
       />
 
-      <CertificationToolbar
-        search={search} onSearch={setSearch}
-        filter={filter} onFilter={setFilter}
-        total={items.length} visible={visible.length}
-      />
+      <CertificationToolbar search={search} onSearch={setSearch} />
 
       <CertificationGrid
         certs={visible}
         onEdit={startEdit}
         onDelete={setDeleteTarget}
-        onToggleFeatured={toggleFeatured}
         onPreview={setPreview}
         onMove={handleMove}
       />

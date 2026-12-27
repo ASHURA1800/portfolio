@@ -5,7 +5,6 @@ import type { SkillCategory } from '@/types';
 import { skillCategories } from '@/lib/content/skills';
 import { fadeIn } from '@/components/admin/ui/motion-presets';
 import { Input } from '@/components/admin/ui/Input';
-import { Textarea } from '@/components/admin/ui/Textarea';
 import { Select } from '@/components/admin/ui/Select';
 import { Button } from '@/components/admin/ui/Button';
 import { Alert } from '@/components/admin/ui/Alert';
@@ -55,24 +54,13 @@ export function SkillForm({ open, editing, form, saving, error, onChange, onSubm
             />
           </div>
 
-          <div>
-            <label htmlFor="skill-proficiency" className="text-sm font-medium text-[var(--color-ink)] mb-1.5 block">
-              Proficiency — {form.proficiency}%
-            </label>
-            <input
-              id="skill-proficiency" type="range" min={0} max={100} step={5}
-              value={form.proficiency}
-              onChange={(e) => onChange('proficiency', Number(e.target.value))}
-              className="w-full accent-[var(--color-accent-500)]"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Years" value={form.years} onChange={(e) => onChange('years', e.target.value)} placeholder="3+ years" />
-            <Input label="Icon (emoji)" value={form.icon} onChange={(e) => onChange('icon', e.target.value)} placeholder="⚡" maxLength={4} />
-          </div>
-
-          <Textarea label="Context" rows={2} value={form.context} onChange={(e) => onChange('context', e.target.value)} placeholder="Where and how you've used this." />
+          <Input
+            label="Logo"
+            value={form.icon}
+            onChange={(e) => onChange('icon', e.target.value)}
+            placeholder="https://example.com/logo.svg or ⚡"
+            hint="Image URL or emoji. Leave empty to use an automatic logo from the skill name."
+          />
 
           <div className="flex gap-3 pt-2">
             <Button type="submit" loading={saving}>{editing ? 'Save changes' : 'Create'}</Button>

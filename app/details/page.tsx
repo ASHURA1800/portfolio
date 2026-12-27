@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getProfile, getSkills, getExperience, getProjects } from "@/lib/content";
+import { getProfile, getSkills, getExperience, getProjects, getCertifications, getRoadmap } from "@/lib/content";
 import DetailsClient from "./DetailsClient";
 
 export const revalidate = 60;
@@ -13,11 +13,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DetailsPage() {
-  const [profile, skills, experience, projects] = await Promise.all([
+  const [profile, skills, experience, projects, certifications, roadmap] = await Promise.all([
     getProfile(),
     getSkills(),
     getExperience(),
     getProjects(),
+    getCertifications(),
+    getRoadmap(),
   ]);
 
   return (
@@ -26,6 +28,8 @@ export default async function DetailsPage() {
       skills={skills}
       experience={experience}
       projects={projects}
+      certifications={certifications}
+      roadmap={roadmap}
     />
   );
 }

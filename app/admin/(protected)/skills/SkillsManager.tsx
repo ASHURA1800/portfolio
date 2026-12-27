@@ -5,6 +5,7 @@ import { Plus, X, Search } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import type { Skill, SkillCategory } from '@/types';
 import { skillCategories } from '@/lib/content/skills';
+import { SKILL_CATALOG, type CatalogSkill } from '@/lib/skill-catalog';
 import { SkillCard } from '@/components/admin/skills/SkillCard';
 import { SkillForm, type SkillFormState } from '@/components/admin/skills/SkillForm';
 import { DeleteDialog } from '@/components/admin/ui/ConfirmDialog';
@@ -33,6 +34,9 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
   const [activeCategory, setActiveCategory] = useState<SkillCategory | 'All'>('All');
   const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Skill | null>(null);
+  const [catalogQuery, setCatalogQuery] = useState('');
+  const [addingName, setAddingName] = useState<string | null>(null);
+  const [catalogError, setCatalogError] = useState('');
 
   const set = <K extends keyof SkillFormState>(k: K, v: SkillFormState[K]) =>
     setForm((f) => ({ ...f, [k]: v }));
@@ -66,6 +70,53 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
       if (e instanceof SessionExpiredError) return;
       setError('Save failed. Check your connection.');
     } finally { setSaving(false); }
+  };
+
+  const existingNames = useMemo(
+    () => new Set(items.map((s) => s.name.trim().toLowerCase())),
+    [items]
+  );
+
+  const catalogMatches = useMemo(() => {
+    const q = catalogQuery.trim().toLowerCase();
+    const list = q
+      ? SKILL_CATALOG.filter(
+          (s) => s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)
+        )
+      : SKILL_CATALOG;
+    return list.filter((s) => !existingNames.has(s.name.toLowerCase()));
+  }, [catalogQuery, existingNames]);
+
+  const addFromCatalog = async (entry: CatalogSkill) => {
+    if (addingName) return;
+    setAddingName(entry.name);
+    setCatalogError('');
+    try {
+      const res = await adminFetch('/api/skills', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: entry.name,
+          category: entry.category,
+          proficiency: 0,
+          years: '',
+          context: '',
+          order_index: items.length,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        setCatalogError(data.error ?? `Could not add ${entry.name}.`);
+        return;
+      }
+      const saved = data.data as Skill;
+      setItems((prev) => [...prev, saved]);
+    } catch (e) {
+      if (e instanceof SessionExpiredError) return;
+      setCatalogError('Could not add skill. Check your connection and try again.');
+    } finally {
+      setAddingName(null);
+    }
   };
 
   const confirmDelete = async () => {
@@ -144,6 +195,58 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
         onChange={set} onSubmit={handleSubmit} onCancel={resetForm}
       />
 
+      <div className="admin-card" style={{ marginBottom: '1rem', padding: '1rem' }}>
+        <label className="admin-label" htmlFor="skill-catalog-search">Add skill from list</label>
+        <div className="admin-search-wrap" style={{ maxWidth: '100%' }}>
+          <Search size={13} className="admin-search-icon" />
+          <input
+            id="skill-catalog-search"
+            type="search"
+            value={catalogQuery}
+            onChange={(e) => setCatalogQuery(e.target.value)}
+            placeholder="Search skills to add: React, Docker, Figma…"
+            className="admin-input admin-search-input"
+          />
+        </div>
+
+        {catalogError && (
+          <p role="alert" style={{ marginTop: '0.5rem', fontSize: '0.75rem', color: 'var(--color-error)' }}>
+            {catalogError}
+          </p>
+        )}
+
+        {catalogMatches.length === 0 ? (
+          <p style={{ marginTop: '0.75rem', fontSize: '0.75rem', color: 'var(--admin-muted)' }}>
+            {catalogQuery.trim()
+              ? `No more skills match "${catalogQuery.trim()}".`
+              : 'All listed skills are already added. Use New Skill to add a custom one.'}
+          </p>
+        ) : (
+          <div
+            className="admin-scroll-thin"
+            style={{
+              display: 'flex', flexWrap: 'wrap', gap: '0.5rem',
+              marginTop: '0.75rem', maxHeight: '10.5rem', overflowY: 'auto',
+            }}
+          >
+            {catalogMatches.map((entry) => (
+              <button
+                key={entry.name}
+                type="button"
+                onClick={() => addFromCatalog(entry)}
+                disabled={addingName !== null}
+                className="admin-tab"
+                title={`Add ${entry.name} (${entry.category})`}
+                style={{ opacity: addingName && addingName !== entry.name ? 0.5 : 1 }}
+              >
+                {addingName === entry.name ? 'Adding…' : entry.name}
+                <Plus size={12} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       <div className="admin-toolbar">
         <div className="admin-search-wrap">
           <Search size={13} className="admin-search-icon" />
@@ -181,7 +284,7 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
       ) : (
         <div className="admin-grid-auto">
           <AnimatePresence mode="popLayout">
-            {filtered.map((s, i) => (
+            {filtered.map((s) => (
               <SkillCard
                 key={s.id}
                 skill={s}
@@ -189,7 +292,6 @@ export default function SkillsManager({ initial }: { initial: Skill[] }) {
                 onDelete={setDeleteTarget}
                 onMoveUp={() => handleMove(s, -1)}
                 onMoveDown={() => handleMove(s, 1)}
-                index={i}
               />
             ))}
           </AnimatePresence>

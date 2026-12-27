@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Dark theme is driven by [data-theme="dark"] on <html>, set by ThemeProvider. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ================================================================== */
 /* DESIGN SYSTEM — "Aurora Graphite"                                   */
 /* Premium product visual language: Apple-grade restraint,             */

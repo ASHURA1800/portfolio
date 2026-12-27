@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PokemonThemeToggle } from "@/components/ui/PokemonThemeToggle";
 
 export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -102,6 +103,9 @@ export default function Home() {
       >
         <source src="/home.mp4" type="video/mp4" />
       </video>
+      <div className="pdx-home-toggle">
+        <PokemonThemeToggle />
+      </div>
       <p className="hint">Tap to meet Sagar</p>
       
       <style jsx global>{`
@@ -113,6 +117,10 @@ export default function Home() {
           position: fixed; inset: 0; overflow: hidden;
           background: #9ccb6a;
           cursor: pointer;
+        }
+        .pdx-home-toggle {
+          position: fixed; top: 18px; right: 18px; z-index: 6;
+          cursor: default;
         }
         #v {
           position: absolute; inset: 0;

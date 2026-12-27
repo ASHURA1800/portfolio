@@ -1,5 +1,5 @@
 import 'server-only';
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, eq, isNotNull } from 'drizzle-orm';
 import {
   db,
   profile as profileTable,
@@ -7,6 +7,7 @@ import {
   experience as experienceTable,
   projects as projectsTable,
   roadmap as roadmapTable,
+  certifications as certificationsTable,
 } from '@/lib/db';
 import type {
   Profile,
@@ -14,6 +15,7 @@ import type {
   Experience,
   Project,
   RoadmapItem,
+  Certification,
 } from '@/types';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -136,12 +138,13 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   }
 }
 
+// Every project with a slug has a public page at /projects/<slug>.
 export async function getCaseStudySlugs(): Promise<string[]> {
   try {
     const rows = await db
-      .select({ slug: projectsTable.slug, case_study: projectsTable.case_study })
+      .select({ slug: projectsTable.slug })
       .from(projectsTable)
-      .where(eq(projectsTable.case_study, true));
+      .where(isNotNull(projectsTable.slug));
     return rows.map((r) => r.slug).filter((s): s is string => Boolean(s));
   } catch (e) {
     console.error('[content] getCaseStudySlugs failed:', e);
@@ -155,6 +158,25 @@ export async function getRoadmap(): Promise<RoadmapItem[]> {
     return rows as RoadmapItem[];
   } catch (e) {
     console.error('[content] getRoadmap failed:', e);
+    return [];
+  }
+}
+
+export async function getCertifications(): Promise<Certification[]> {
+  try {
+    const rows = await db
+      .select()
+      .from(certificationsTable)
+      .orderBy(asc(certificationsTable.order_index), asc(certificationsTable.issued_date));
+    return rows.map((r) => ({
+      ...r,
+      issued_date: r.issued_date ?? null,
+      expiry_date: r.expiry_date ?? null,
+      created_at: String(r.created_at),
+      updated_at: String(r.updated_at),
+    })) as Certification[];
+  } catch (e) {
+    console.error('[content] getCertifications failed:', e);
     return [];
   }
 }

@@ -4,6 +4,7 @@ import { db, skills } from '@/lib/db';
 import { skillSchema, paginationSchema } from '@/lib/validation/schemas';
 import { ok, err, created, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { revalidateDetailsPage } from '@/lib/services/revalidate';
 
 // ── GET /api/skills — public ─────────────────────────────────────────────────
 export async function GET(req: NextRequest) {
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const [data] = await db.insert(skills).values(parsed.data).returning();
+    revalidateDetailsPage();
     return created(data, 'Skill created');
   } catch (e) {
     console.error('[Skills] Create failed:', e);

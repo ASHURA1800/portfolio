@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { ChevronDown, ChevronUp, Pencil, Trash2 } from 'lucide-react';
 import type { Skill } from '@/types';
 import { staggerItem } from '@/components/admin/ui/motion-presets';
+import { SkillLogo } from '@/components/ui/SkillLogo';
 
 interface SkillCardProps {
   skill: Skill;
@@ -11,24 +12,22 @@ interface SkillCardProps {
   onDelete: (s: Skill) => void;
   onMoveUp?: () => void;
   onMoveDown?: () => void;
-  index: number;
 }
 
-/** Single skill card styled as a Pokemon trading card. */
-export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: SkillCardProps) {
-  const proficiency = skill.proficiency;
+const TYPE_STYLE: Record<string, { bg: string; color: string }> = {
+  Frontend: { bg: 'var(--pkmn-electric)', color: '#1a1a2e' },
+  Backend: { bg: 'var(--pkmn-fire)', color: '#fff' },
+  AI: { bg: 'var(--pkmn-gold)', color: '#1a1a2e' },
+  Database: { bg: 'var(--pkmn-water)', color: '#fff' },
+  DevOps: { bg: 'var(--pkmn-steel)', color: '#1a1a2e' },
+  Tools: { bg: 'var(--pkmn-normal)', color: '#1a1a2e' },
+};
 
-  // Map categories to Pokemon types for visual variety
-  const typeMap: Record<string, string> = {
-    'Frontend': 'pkmn-type--electric',
-    'Backend': 'pkmn-type--fire',
-    'Database': 'pkmn-type--water',
-    'DevOps': 'pkmn-type--steel',
-    'Mobile': 'pkmn-type--grass',
-    'Design': 'pkmn-type--fairy',
-    'Other': 'pkmn-type--normal',
-  };
-  const typeClass = typeMap[skill.category] || 'pkmn-type--normal';
+const FALLBACK_BADGE = { bg: 'var(--pkmn-normal)', color: '#1a1a2e' };
+
+/** Single skill card — name, category, and actions only. */
+export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: SkillCardProps) {
+  const badge = TYPE_STYLE[skill.category] ?? FALLBACK_BADGE;
 
   return (
     <motion.div
@@ -48,7 +47,6 @@ export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: Ski
         transition: 'transform 0.2s ease, box-shadow 0.2s ease',
       }}
     >
-      {/* Top accent stripe (like Pokemon card) */}
       <div style={{
         position: 'absolute',
         top: 0,
@@ -58,32 +56,28 @@ export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: Ski
         background: 'linear-gradient(90deg, var(--pkmn-red), var(--pkmn-gold), var(--pkmn-blue))',
       }} />
 
-      {/* Header with skill icon and actions */}
       <div style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginBottom: '16px',
+        gap: '8px',
+        marginBottom: '14px',
         paddingBottom: '12px',
+        paddingTop: '6px',
         borderBottom: '2px dashed rgba(26, 26, 46, 0.15)',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-          {skill.icon && (
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--pkmn-red) 0%, var(--pkmn-fire) 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '20px',
-              border: '2px solid #1a1a2e',
-              flexShrink: 0,
-            }}>
-              {skill.icon}
-            </div>
-          )}
+          <span style={{
+            width: '32px',
+            height: '32px',
+            flexShrink: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#1a1a2e',
+          }}>
+            <SkillLogo icon={skill.icon} name={skill.name} size={26} />
+          </span>
           <h3 style={{
             fontFamily: 'Poppins, sans-serif',
             fontSize: '16px',
@@ -134,7 +128,6 @@ export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: Ski
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              transition: 'transform 0.15s ease',
             }}
             aria-label="Edit skill"
             title="Edit"
@@ -155,7 +148,6 @@ export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: Ski
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              transition: 'transform 0.15s ease',
             }}
             aria-label="Delete skill"
             title="Delete"
@@ -165,122 +157,20 @@ export function SkillCard({ skill, onEdit, onDelete, onMoveUp, onMoveDown }: Ski
         </div>
       </div>
 
-      {/* Category badge */}
-      <div style={{ marginBottom: '16px' }}>
-        <span style={{
-          display: 'inline-block',
-          padding: '4px 12px',
-          borderRadius: '999px',
-          fontSize: '11px',
-          fontWeight: 700,
-          textTransform: 'uppercase',
-          letterSpacing: '0.05em',
-          border: '2px solid #1a1a2e',
-          background: typeClass.includes('electric') ? 'var(--pkmn-electric)' : 
-                     typeClass.includes('fire') ? 'var(--pkmn-fire)' :
-                     typeClass.includes('water') ? 'var(--pkmn-water)' :
-                     typeClass.includes('steel') ? 'var(--pkmn-steel)' :
-                     typeClass.includes('grass') ? 'var(--pkmn-grass)' :
-                     typeClass.includes('fairy') ? 'var(--pkmn-fairy)' :
-                     'var(--pkmn-normal)',
-          color: typeClass.includes('electric') || typeClass.includes('ground') ? '#1a1a2e' : '#fff',
-        }}>
-          {skill.category}
-        </span>
-      </div>
-
-      {/* HP Bar for proficiency */}
-      <div style={{ marginBottom: '12px' }}>
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '6px',
-        }}>
-          <span style={{
-            fontSize: '10px',
-            fontWeight: 700,
-            color: '#1a1a2e',
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
-          }}>
-            Proficiency
-          </span>
-          <span style={{
-            fontSize: '14px',
-            fontWeight: 700,
-            color: '#1a1a2e',
-            fontFamily: 'Poppins, sans-serif',
-          }}>
-            {proficiency}%
-          </span>
-        </div>
-        <div style={{
-          height: '12px',
-          background: 'rgba(26, 26, 46, 0.1)',
-          borderRadius: '999px',
-          border: '2px solid #1a1a2e',
-          overflow: 'hidden',
-        }}>
-          <div 
-            style={{
-              height: '100%',
-              width: `${proficiency}%`,
-              borderRadius: '999px',
-              background: proficiency >= 70 
-                ? 'linear-gradient(90deg, var(--pkmn-grass), #90d878)' 
-                : proficiency >= 40 
-                  ? 'linear-gradient(90deg, var(--pkmn-electric), #f8e078)' 
-                  : 'linear-gradient(90deg, var(--pkmn-fire), #f8a878)',
-              transition: 'width 0.4s ease',
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Years experience */}
-      {skill.years && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          padding: '8px 0',
-          borderTop: '1px dashed rgba(26, 26, 46, 0.1)',
-        }}>
-          <span style={{
-            fontSize: '10px',
-            fontWeight: 700,
-            color: '#6c7791',
-            textTransform: 'uppercase',
-            letterSpacing: '0.1em',
-          }}>
-            Experience
-          </span>
-          <span style={{
-            fontSize: '13px',
-            fontWeight: 600,
-            color: '#1a1a2e',
-          }}>
-            {skill.years}
-          </span>
-        </div>
-      )}
-
-      {/* Context */}
-      {skill.context && (
-        <p style={{
-          fontSize: '12px',
-          color: 'rgba(26, 26, 46, 0.6)',
-          marginTop: '8px',
-          lineHeight: 1.5,
-          overflow: 'hidden',
-          display: '-webkit-box',
-          WebkitLineClamp: 2,
-          WebkitBoxOrient: 'vertical',
-        }}>
-          {skill.context}
-        </p>
-      )}
+      <span style={{
+        display: 'inline-block',
+        padding: '4px 12px',
+        borderRadius: '999px',
+        fontSize: '11px',
+        fontWeight: 700,
+        textTransform: 'uppercase',
+        letterSpacing: '0.05em',
+        border: '2px solid #1a1a2e',
+        background: badge.bg,
+        color: badge.color,
+      }}>
+        {skill.category}
+      </span>
     </motion.div>
   );
 }

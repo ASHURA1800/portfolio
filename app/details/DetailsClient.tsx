@@ -2,27 +2,35 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import type { Profile, Skill, Experience, Project } from "@/types";
+import type { Profile, Skill, Experience, Project, Certification, RoadmapItem } from "@/types";
+import { PokemonThemeToggle } from "@/components/ui/PokemonThemeToggle";
+import { SkillLogo } from "@/components/ui/SkillLogo";
 
 interface DetailsClientProps {
   profile: Profile;
   skills: Skill[];
   experience: Experience[];
   projects: Project[];
+  certifications: Certification[];
+  roadmap: RoadmapItem[];
 }
+
+const ROADMAP_LABEL: Record<RoadmapItem["status"], string> = {
+  done: "Done",
+  "in-progress": "In progress",
+  planned: "Planned",
+};
 
 const TYPE_BY_CATEGORY: Record<string, string> = {
   Frontend: "pdx-type--electric",
   Backend: "pdx-type--dragon",
+  AI: "pdx-type--fairy",
   Database: "pdx-type--water",
   DevOps: "pdx-type--grass",
-  Mobile: "pdx-type--ice",
-  Design: "pdx-type--fairy",
-  Other: "pdx-type--dark",
+  Tools: "pdx-type--dark",
 };
 
-export default function DetailsClient({ profile, skills, experience, projects }: DetailsClientProps) {
+export default function DetailsClient({ profile, skills, experience, projects, certifications, roadmap }: DetailsClientProps) {
   const [activeCo, setActiveCo] = useState(0);
   const displayName = profile.name || "Sagar Samanta";
   const displayRole = profile.title || "Full Stack Developer · Builder";
@@ -54,20 +62,20 @@ export default function DetailsClient({ profile, skills, experience, projects }:
             <Link href="/" className="pdx-back" aria-label="Back to grass">
               <span className="pdx-back-arrow">←</span> Back to Grass
             </Link>
+            <PokemonThemeToggle className="pdx-theme-toggle--push" />
           </div>
 
           <aside className="side">
             <div className="side-tag"><span className="mini-ball"></span>Pokémon Details</div>
             <div className="side-hero">
               <div className="side-shadow" aria-hidden="true"></div>
-              <Image 
-                className="side-avatar" 
+              {/* Uploaded avatars are inline data URLs, which next/image cannot optimize. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="side-avatar"
                 src={avatar}
                 alt={displayName}
-                width={200}
-                height={200}
-                priority
-                style={{ objectFit: 'contain' }}
+                decoding="async"
               />
               <div className="side-stats" aria-hidden="true">
                 <span className="side-stat ht"><i>HT</i>5&apos;11&quot;</span>
@@ -81,6 +89,7 @@ export default function DetailsClient({ profile, skills, experience, projects }:
             <div className="side-facts">
               <span><i>📍</i>{profile.location || "India"}</span>
               <span><i>🎴</i>{profile.username ? `@${profile.username}` : "Trainer ID No. 1800"}</span>
+              {profile.currentWork && <span><i>💼</i>{profile.currentWork}</span>}
             </div>
 
             <div className="side-block">
@@ -99,27 +108,32 @@ export default function DetailsClient({ profile, skills, experience, projects }:
               </div>
             </div>
 
-            <div className="side-block">
-              <span className="side-label">Skills</span>
-              <div className="pdx-chips side-chips">
-                {skills.length === 0 && <span className="pdx-chip">No skills added yet</span>}
-                {skills.slice(0, 8).map((skill) => (
-                  <span
-                    key={skill.id}
-                    className={`pdx-chip pdx-type ${TYPE_BY_CATEGORY[skill.category] ?? "pdx-type--dark"}`}
-                  >
-                    {skill.name}
-                  </span>
-                ))}
+            {skills.length > 0 && (
+              <div className="side-block">
+                <span className="side-label">Skills</span>
+                <div className="pdx-chips side-chips">
+                  {skills.slice(0, 8).map((skill) => (
+                    <span
+                      key={skill.id}
+                      className={`pdx-chip pdx-type ${TYPE_BY_CATEGORY[skill.category] ?? "pdx-type--dark"}`}
+                    >
+                      <SkillLogo icon={skill.icon} name={skill.name} size={16} className="pdx-chip-logo" />
+                      {skill.name}
+                    </span>
+                  ))}
+                </div>
+                {profile.skillsNote && <p className="side-note">{profile.skillsNote}</p>}
               </div>
-            </div>
+            )}
 
             <div className="side-block">
               <span className="side-label">Links</span>
               <div className="side-links">
                 {profile.github && <a href={profile.github} target="_blank" rel="noopener">GitHub <span>↗</span></a>}
                 {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn <span>↗</span></a>}
+                {profile.twitter && <a href={profile.twitter} target="_blank" rel="noopener">Twitter <span>↗</span></a>}
                 {profile.website && <a href={profile.website} target="_blank" rel="noopener">Website <span>↗</span></a>}
+                {profile.resume && <a href={profile.resume} target="_blank" rel="noopener">Résumé <span>↗</span></a>}
                 {email && <a href={`mailto:${email}`}>Email <span>↗</span></a>}
               </div>
             </div>
@@ -128,9 +142,6 @@ export default function DetailsClient({ profile, skills, experience, projects }:
           <section className="main">
             <section className="sec">
               <h2 className="sec-title">About</h2>
-              {aboutParagraphs.length === 0 && (
-                <p className="pdx-lead">No about text added yet. Add it in the admin profile section.</p>
-              )}
               {aboutParagraphs.map((para, i) => (
                 <p key={i} className="pdx-lead" style={i === 0 ? undefined : { marginTop: 16 }}>
                   {para}
@@ -142,6 +153,9 @@ export default function DetailsClient({ profile, skills, experience, projects }:
                   <a href={`mailto:${email}`}>{email}</a>.
                 </p>
               )}
+              {profile.contactNote && (
+                <p className="pdx-lead" style={{ marginTop: 16 }}>{profile.contactNote}</p>
+              )}
 
               <div className="mission-box">
                 <strong>🎯 Current Mission</strong>
@@ -149,11 +163,10 @@ export default function DetailsClient({ profile, skills, experience, projects }:
               </div>
             </section>
 
+            {experience.length > 0 && (
             <section className="sec">
               <h2 className="sec-title">Experience</h2>
-              {experience.length === 0 ? (
-                <p className="pdx-lead">No experience added yet. Add roles in the admin panel.</p>
-              ) : (
+              {(
                 <div className="xp" id="xp">
                   <div className="xp-tabs" role="tablist">
                     {experience.map((exp, i) => (
@@ -188,6 +201,7 @@ export default function DetailsClient({ profile, skills, experience, projects }:
                 </div>
               )}
             </section>
+            )}
 
             <section className="sec">
               <h2 className="sec-title">Side Quests</h2>
@@ -209,7 +223,7 @@ export default function DetailsClient({ profile, skills, experience, projects }:
               ) : (
                 <div className="pdx-projects">
                   {quests.map((project) => {
-                    const href = project.case_study && project.slug
+                    const href = project.slug
                       ? `/projects/${project.slug}`
                       : project.live_url || project.github_url || profile.github || "#";
                     const external = !href.startsWith("/");
@@ -220,6 +234,12 @@ export default function DetailsClient({ profile, skills, experience, projects }:
                         href={href}
                         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       >
+                        {project.image && (
+                          <div className="pdx-proj-thumb">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={project.image} alt="" loading="lazy" />
+                          </div>
+                        )}
                         <div>
                           <h4>{project.title}</h4>
                           <p>{project.description || project.long_description || "Project"}</p>
@@ -231,10 +251,76 @@ export default function DetailsClient({ profile, skills, experience, projects }:
                 </div>
               )}
             </section>
+
+            {certifications.length > 0 && (
+            <section className="sec">
+              <h2 className="sec-title">Certifications</h2>
+              <div className="pdx-certs">
+                {certifications.map((cert) => {
+                  const inner = (
+                    <>
+                      {cert.image && (
+                        <div className="pdx-cert-thumb">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={cert.image} alt={cert.title} loading="lazy" />
+                        </div>
+                      )}
+                      <div className="pdx-cert-head">
+                        {!cert.image && (
+                          <div className="pdx-cert-logo">
+                            <span>{cert.icon || "🏆"}</span>
+                          </div>
+                        )}
+                        <div className="pdx-cert-body">
+                          <h4>{cert.title}</h4>
+                          <p className="pdx-cert-meta">
+                            {cert.issuer}
+                            {cert.issued_date ? ` · ${cert.issued_date}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                      {cert.description && <p className="pdx-cert-desc">{cert.description}</p>}
+                    </>
+                  );
+                  return cert.credential_url ? (
+                    <a
+                      key={cert.id}
+                      className="pdx-cert"
+                      href={cert.credential_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <div key={cert.id} className="pdx-cert">{inner}</div>
+                  );
+                })}
+              </div>
+            </section>
+            )}
+
+            {roadmap.length > 0 && (
+            <section className="sec">
+              <h2 className="sec-title">Roadmap</h2>
+              <ul className="pdx-roadmap">
+                {roadmap.map((item) => (
+                  <li key={item.id} className="pdx-road-item">
+                    <span className={`pdx-road-dot pdx-road-dot--${item.status}`} aria-hidden="true" />
+                    <span className="pdx-road-task">{item.task}</span>
+                    <span className={`pdx-road-status pdx-road-status--${item.status}`}>
+                      {ROADMAP_LABEL[item.status] ?? item.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            )}
           </section>
         </div>
 
         <footer className="legal">
+          {profile.note && <p>{profile.note}</p>}
           <p>Pokémon © Nintendo, Game Freak &amp; The Pokémon Company. An unofficial fan project.</p>
           <p>© 2026 {displayName}. Writing, art &amp; code are mine, made with love. No personal data collected.</p>
           <p className="legal-sign">ASHURA1800 💛</p>
@@ -414,6 +500,10 @@ export default function DetailsClient({ profile, skills, experience, projects }:
         }
         .side-chips { gap: 8px; display: flex; flex-wrap: wrap; justify-content: center; }
         .side-chips .pdx-chip { font-size: 12px; padding: 6px 11px; }
+        .side-note {
+          margin-top: 10px; font-size: 12px; line-height: 1.5;
+          color: #6c7791; text-align: left;
+        }
         .side-facts {
           display: flex; flex-direction: column; gap: 8px;
           margin: 18px 0 0; text-align: left;
@@ -432,13 +522,13 @@ export default function DetailsClient({ profile, skills, experience, projects }:
           border: 2px solid rgba(26, 26, 46, .85);
           text-shadow: 0 1px 0 rgba(0, 0, 0, .25);
         }
-        .pdx-type--water { background: #4f81e0; }
-        .pdx-type--ice { background: #56b8c4; }
-        .pdx-type--grass { background: #4fa94f; }
-        .pdx-type--fairy { background: #e06b9b; }
-        .pdx-type--electric { background: #e8b800; color: #1a1a2e; text-shadow: none; }
-        .pdx-type--dragon { background: #6a3fd1; }
-        .pdx-type--dark { background: #3b3b4f; }
+        .pdx-type.pdx-type--water { background: #4f81e0; }
+        .pdx-type.pdx-type--ice { background: #56b8c4; }
+        .pdx-type.pdx-type--grass { background: #4fa94f; }
+        .pdx-type.pdx-type--fairy { background: #e06b9b; }
+        .pdx-type.pdx-type--electric { background: #e8b800; color: #1a1a2e; text-shadow: none; }
+        .pdx-type.pdx-type--dragon { background: #6a3fd1; }
+        .pdx-type.pdx-type--dark { background: #3b3b4f; }
 
         /* Trainer stats HP bars */
         .trainer-stats { display: flex; flex-direction: column; gap: 8px; }
@@ -565,6 +655,63 @@ export default function DetailsClient({ profile, skills, experience, projects }:
         .pdx-proj h4 { font-family: "Poppins", sans-serif; font-size: 15.5px; color: #2b3560; }
         .pdx-proj p { font-size: 13.5px; color: #6c7791; margin-top: 5px; line-height: 1.55; }
         .pdx-proj-arrow { position: absolute; top: 14px; right: 16px; color: #9fb0c0; font-size: 17px; }
+        .pdx-proj-thumb {
+          width: 100%; aspect-ratio: 16 / 9; margin-bottom: 12px;
+          border-radius: 12px; overflow: hidden;
+          background: rgba(43, 53, 96, .08);
+          border: 1px solid rgba(43, 53, 96, .08);
+        }
+        .pdx-proj-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+        .pdx-chip { display: inline-flex; align-items: center; gap: 6px; }
+        .pdx-type .pdx-chip-logo { background: #fff; border-radius: 50%; padding: 1px; }
+
+        .pdx-certs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .pdx-cert {
+          display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 16px;
+          border: 1px solid rgba(43, 53, 96, .08); background: #f6f8fa;
+          text-decoration: none;
+          transition: transform .15s ease, box-shadow .15s ease;
+        }
+        a.pdx-cert:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(31, 45, 71, .12); }
+        .pdx-cert-thumb {
+          width: 100%; aspect-ratio: 16 / 10;
+          border-radius: 12px; background: #fff;
+          border: 1px solid rgba(43, 53, 96, .1);
+          display: grid; place-items: center; overflow: hidden; padding: 6px;
+        }
+        .pdx-cert-thumb img {
+          max-width: 100%; max-height: 100%; width: auto; height: auto;
+          object-fit: contain; display: block;
+        }
+        .pdx-cert-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .pdx-cert-logo {
+          width: 40px; height: 40px; flex: 0 0 40px;
+          border-radius: 12px; background: #fff;
+          border: 1px solid rgba(43, 53, 96, .1);
+          display: grid; place-items: center; overflow: hidden; font-size: 20px;
+        }
+        .pdx-cert-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .pdx-cert-body { min-width: 0; }
+        .pdx-cert h4 { font-family: "Poppins", sans-serif; font-size: 15px; color: #2b3560; margin: 0; }
+        .pdx-cert-meta { font-size: 12.5px; color: #6c7791; margin: 2px 0 0; }
+        .pdx-cert-desc { font-size: 13px; line-height: 1.5; color: #58627a; margin: 6px 0 0; }
+
+        .pdx-roadmap { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; }
+        .pdx-road-item {
+          display: flex; align-items: center; gap: 10px;
+          padding: 11px 14px; border-radius: 14px;
+          background: #f6f8fa; border: 1px solid rgba(43, 53, 96, .06);
+        }
+        .pdx-road-task { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: #2b3560; }
+        .pdx-road-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 10px; }
+        .pdx-road-dot--done { background: #2fa36b; }
+        .pdx-road-dot--in-progress { background: #e0a800; }
+        .pdx-road-dot--planned { background: #b3bccb; }
+        .pdx-road-status {
+          font-size: 11px; font-weight: 700; text-transform: uppercase;
+          letter-spacing: .06em; color: #6c7791; white-space: nowrap;
+        }
 
         .legal {
           position: relative; z-index: 2;
@@ -586,6 +733,7 @@ export default function DetailsClient({ profile, skills, experience, projects }:
           .side { position: static; min-width: 0; }
           .main { padding: 0; min-width: 0; }
           .pdx-projects { grid-template-columns: 1fr; }
+          .pdx-certs { grid-template-columns: 1fr; }
           .xp { flex-direction: column; gap: 16px; align-items: stretch; }
           .xp-tabs {
             flex-direction: row; flex: none; min-width: 0;

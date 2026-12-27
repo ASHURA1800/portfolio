@@ -4,6 +4,7 @@ import { db, blogs } from '@/lib/db';
 import { blogSchema, paginationSchema } from '@/lib/validation/schemas';
 import { ok, err, created, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError, isAdmin } from '@/lib/auth/session';
+import { revalidateBlogPages } from '@/lib/services/revalidate';
 
 // ── GET /api/blogs ─────────────────────────────────────────────────────────────
 export async function GET(req: NextRequest) {
@@ -68,6 +69,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const [data] = await db.insert(blogs).values(parsed.data).returning();
+    revalidateBlogPages(data.slug);
     return created(data, 'Blog created');
   } catch (e) {
     // Postgres unique-violation on slug

@@ -4,6 +4,8 @@ import { db, projects } from '@/lib/db';
 import { projectSchema, paginationSchema } from '@/lib/validation/schemas';
 import { ok, err, created, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { uniqueProjectSlug } from '@/lib/projects/slug-db';
+import { revalidateProjectPages } from '@/lib/services/revalidate';
 
 // ── GET /api/projects — public list with optional pagination & featured filter ─
 export async function GET(req: NextRequest) {
@@ -67,7 +69,10 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return validationError(parsed.error);
 
   try {
-    const [data] = await db.insert(projects).values(parsed.data).returning();
+    // The admin form has no slug field, so derive one from the title when missing.
+    const slug = parsed.data.slug?.trim() || (await uniqueProjectSlug(parsed.data.title));
+    const [data] = await db.insert(projects).values({ ...parsed.data, slug }).returning();
+    revalidateProjectPages(data.slug);
     return created(data, 'Project created');
   } catch (e) {
     console.error('[Projects] Create failed:', e);

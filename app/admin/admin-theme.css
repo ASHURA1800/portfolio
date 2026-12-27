@@ -87,8 +87,10 @@ html:has(body .admin-root) {
   /* -------------------------------------------------------------- */
   --z-admin-base: 0;
   --z-admin-sticky: 10;
-  --z-admin-sidebar: 20;
-  --z-admin-sidebar-overlay: 25;
+  /* Sidebar stays above slide-over panels/drawers (z 100) so section links
+     keep working even while a project form drawer is open. */
+  --z-admin-sidebar: 120;
+  --z-admin-sidebar-overlay: 15;
   --z-admin-dropdown: 30;
   --z-admin-modal-backdrop: 40;
   --z-admin-modal: 41;
@@ -564,6 +566,7 @@ body:has(.admin-root) {
   min-height: 100vh;
   background: #fffef7;
   border-right: 1px solid rgba(43, 53, 96, 0.1);
+  position: relative;
   z-index: var(--z-admin-sidebar);
   padding-top: var(--safe-top);
   padding-left: var(--safe-left);

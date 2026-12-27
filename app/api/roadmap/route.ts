@@ -4,6 +4,7 @@ import { db, roadmap } from '@/lib/db';
 import { roadmapSchema, paginationSchema } from '@/lib/validation/schemas';
 import { ok, err, created, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { revalidateDetailsPage } from '@/lib/services/revalidate';
 
 // ── GET /api/roadmap — public ────────────────────────────────────────────────
 export async function GET(req: NextRequest) {
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const [data] = await db.insert(roadmap).values(parsed.data).returning();
+    revalidateDetailsPage();
     return created(data, 'Roadmap item created');
   } catch (e) {
     console.error('[Roadmap] Create failed:', e);

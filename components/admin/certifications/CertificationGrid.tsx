@@ -1,20 +1,18 @@
 'use client';
 
-import Image from 'next/image';
-import { ChevronDown, ChevronUp, ExternalLink, Pencil, Star, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Pencil, Trash2 } from 'lucide-react';
 import type { Certification } from '@/types';
 
 interface CertificationGridProps {
   certs: Certification[];
   onEdit: (c: Certification) => void;
   onDelete: (c: Certification) => void;
-  onToggleFeatured: (c: Certification) => void;
   onPreview: (c: Certification) => void;
   onMove: (c: Certification, direction: -1 | 1) => void;
 }
 
 /** Card grid for certifications — styled as Pokemon gym badges. */
-export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, onPreview, onMove }: CertificationGridProps) {
+export function CertificationGrid({ certs, onEdit, onDelete, onPreview, onMove }: CertificationGridProps) {
   if (certs.length === 0) {
     return (
       <div className="pkmn-empty">
@@ -38,14 +36,17 @@ export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, o
                 className="pkmn-gym-badge"
                 aria-label="Preview badge"
                 style={{ 
-                  background: c.is_featured 
-                    ? 'linear-gradient(135deg, #ffcb05, #f5a623)' 
-                    : 'linear-gradient(135deg, #fffef7, #f0ece0)',
+                  background: 'linear-gradient(135deg, #fffef7, #f0ece0)',
                   cursor: 'pointer'
                 }}
               >
                 {c.image ? (
-                  <Image src={c.image} alt={c.title} width={32} height={32} className="h-full w-full object-cover rounded-full" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={c.image}
+                    alt={c.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', padding: '4px' }}
+                  />
                 ) : (
                   <span style={{ fontSize: '1.25rem' }}>{c.icon}</span>
                 )}
@@ -71,15 +72,6 @@ export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, o
                 </button>
                 <button
                   type="button"
-                  onClick={() => onToggleFeatured(c)}
-                  className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost"
-                  aria-label={c.is_featured ? 'Unfeature' : 'Feature'}
-                  title={c.is_featured ? 'Unfeature' : 'Feature'}
-                >
-                  <Star size={14} className={c.is_featured ? 'fill-current' : ''} style={{ color: c.is_featured ? '#ffcb05' : undefined }} />
-                </button>
-                <button
-                  type="button"
                   onClick={() => onEdit(c)}
                   className="pkmn-btn pkmn-btn--icon pkmn-btn--ghost"
                   aria-label="Edit"
@@ -99,6 +91,27 @@ export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, o
                 </button>
               </div>
             </div>
+
+            {/* Uploaded certificate image — shown in full, never cropped */}
+            {c.image && (
+              <button
+                type="button"
+                onClick={() => onPreview(c)}
+                aria-label={`Preview ${c.title}`}
+                style={{
+                  display: 'block', width: '100%', padding: 0, marginBottom: '0.75rem',
+                  border: '1px solid rgba(43, 53, 96, 0.1)', borderRadius: '12px',
+                  overflow: 'hidden', background: '#f6f8fa', cursor: 'zoom-in',
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={c.image}
+                  alt={c.title}
+                  style={{ display: 'block', width: '100%', height: '140px', objectFit: 'contain' }}
+                />
+              </button>
+            )}
 
             {/* Title and issuer */}
             <h3 style={{ 
@@ -121,11 +134,6 @@ export function CertificationGrid({ certs, onEdit, onDelete, onToggleFeatured, o
 
             {/* Status badges */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
-              {c.is_featured && (
-                <span className="pkmn-type pkmn-type--electric" style={{ fontSize: '0.625rem', padding: '0.125rem 0.5rem' }}>
-                  ★ Featured
-                </span>
-              )}
               {c.issued_date && (
                 <span style={{ fontSize: '0.625rem', color: 'rgba(26, 26, 46, 0.5)' }}>
                   {c.issued_date}

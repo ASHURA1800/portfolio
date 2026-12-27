@@ -10,8 +10,6 @@ import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
 import { moveItemUpDown, sortedByOrder } from '@/lib/admin/reorder';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
-const TYPES: EmploymentType[] = ['full-time', 'part-time', 'contract', 'internship', 'freelance'];
-
 interface FormState {
   company: string; role: string; start_date: string; end_date: string;
   location: string; type: EmploymentType; description: string;
@@ -178,16 +176,6 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                   <label htmlFor="exp-end" className="pkmn-label">End</label>
                   <input id="exp-end" className="pkmn-input" value={form.end_date} onChange={(e) => set('end_date', e.target.value)} placeholder="(blank if current)" />
                 </div>
-                <div>
-                  <label htmlFor="exp-type" className="pkmn-label">Type</label>
-                  <select id="exp-type" className="pkmn-input" value={form.type} onChange={(e) => set('type', e.target.value as EmploymentType)}>
-                    {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="exp-order" className="pkmn-label">Order</label>
-                  <input id="exp-order" type="number" className="pkmn-input" value={form.order_index} onChange={(e) => set('order_index', Number(e.target.value))} />
-                </div>
               </div>
 
               <div style={{ marginTop: '1rem' }}>
@@ -200,9 +188,6 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                 <textarea id="exp-desc" rows={2} className="pkmn-input" value={form.description} onChange={(e) => set('description', e.target.value)} style={{ resize: 'vertical' }} />
               </div>
 
-              <div style={{ marginTop: '1rem' }}>
-                <TagInput label="Tech stack" tags={form.tech_stack} onChange={(t) => set('tech_stack', t)} placeholder="Add a technology" variant="cyan" />
-              </div>
               <div style={{ marginTop: '1rem' }}>
                 <TagInput label="Impact (rendered as bullets)" tags={form.impact} onChange={(t) => set('impact', t)} placeholder="Lead with the outcome" />
               </div>
@@ -246,7 +231,6 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                           {x.start_date} — {x.current ? 'Present' : x.end_date || '—'}
                         </span>
                         {x.current && <span className="pkmn-type pkmn-type--grass">Current</span>}
-                        <span className="pkmn-type pkmn-type--normal">{x.type}</span>
                       </div>
                       <h3 style={{ fontFamily: 'Poppins, sans-serif', fontSize: '1rem', fontWeight: 600, color: 'var(--pkmn-border)', margin: '0.25rem 0 0' }}>{x.role}</h3>
                       <p style={{ fontSize: '0.875rem', color: 'rgba(26, 26, 46, 0.6)', margin: 0 }}>
@@ -284,12 +268,6 @@ export default function ExperienceManager({ initial }: { initial: Experience[] }
                         </li>
                       ))}
                     </ul>
-                  )}
-
-                  {x.tech_stack?.length > 0 && (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px dashed rgba(26, 26, 46, 0.1)' }}>
-                      {x.tech_stack.map((t) => <span key={t} className="pkmn-chip">{t}</span>)}
-                    </div>
                   )}
 
                 </div>

@@ -7,10 +7,38 @@ import { z } from 'zod';
 const optionalUrl = (msg: string) =>
   z.string().url(msg).or(z.literal('')).optional().transform((v) => (v === '' ? null : v));
 
+const isHttpUrl = (v: string) => {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+// Accepts a valid http(s) URL, an uploaded image as a data URL
+// (PNG/JPG/WebP/GIF), or "" (not set).
+const imageValue = (msg: string) =>
+  z
+    .string()
+    .trim()
+    .max(4_000_000, 'Image is too large')
+    .refine(
+      (v) => v === '' || /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v) || isHttpUrl(v),
+      msg
+    );
+
+// "" clears the field (stored as NULL).
+const optionalImage = (msg: string) =>
+  imageValue(msg).optional().transform((v) => (v === '' ? null : v));
+
 // Like optionalUrl but keeps "" as "" (no null) — for NOT NULL columns that
 // default to '' (e.g. the single-row profile table).
 const urlOrEmpty = (msg: string) =>
   z.string().trim().url(msg).or(z.literal('')).optional();
+
+// Like optionalImage but keeps "" as "" (no null) for NOT NULL columns.
+const imageOrEmpty = (msg: string) => imageValue(msg).optional();
 
 // ─── Contact ─────────────────────────────────────────────────────────────────
 
@@ -59,7 +87,7 @@ export const projectSchema = z.object({
   solution: z.string().trim().max(2000).default(''),
   long_description: z.string().trim().max(20_000).default(''),
   stack_reasoning: z.string().trim().max(4000).default(''),
-  image: optionalUrl('Invalid image URL'),
+  image: optionalImage('Invalid image URL'),
   gradient: z.string().trim().max(200).default('from-violet-600 to-blue-600'),
   // Per-item cap prevents oversized tag strings; array cap bounds total storage
   tech_stack: z.array(z.string().trim().max(100)).max(50).default([]),
@@ -115,7 +143,7 @@ export const certificationSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(200),
   issuer: z.string().trim().min(1, 'Issuer is required').max(200),
   description: z.string().trim().max(2000).optional(),
-  image: optionalUrl('Invalid image URL'),
+  image: optionalImage('Invalid image URL'),
   icon: z.string().max(10).default('🏆'),
   // Require ISO 8601 (YYYY-MM-DD) so Postgres date columns never see garbage input
   issued_date: z
@@ -162,7 +190,7 @@ export const profileSchema = z.object({
   title: z.string().trim().max(120).optional(),
   current_work: z.string().trim().max(200).optional(),
   location: z.string().trim().max(120).optional(),
-  avatar: urlOrEmpty('Invalid avatar URL'),
+  avatar: imageOrEmpty('Invalid avatar URL'),
   resume: urlOrEmpty('Invalid resume URL'),
   linkedin: urlOrEmpty('Invalid LinkedIn URL'),
   twitter: urlOrEmpty('Invalid Twitter URL'),

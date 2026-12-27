@@ -9,6 +9,7 @@ import { Alert } from '@/components/admin/ui/Alert';
 import { FloatingField } from '@/components/admin/profile/FloatingField';
 import { FloatingTextarea } from '@/components/admin/profile/FloatingTextarea';
 import { AutosaveIndicator, type AutosaveState } from '@/components/admin/profile/AutosaveIndicator';
+import { ImageUploader } from '@/components/admin/ui/ImageUploader';
 import { adminFetch, SessionExpiredError } from '@/lib/admin/admin-fetch';
 
 interface ProfileForm {
@@ -103,30 +104,13 @@ export default function ProfileManager({ initial }: ProfileManagerProps) {
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
           <GlassCard className="flex flex-col gap-4">
             <h2 className="text-[var(--color-ink)] font-semibold">Identity</h2>
-            <div className="flex items-center gap-4">
-              {form.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={form.avatar}
-                  alt="Avatar preview"
-                  className="h-20 w-20 shrink-0 rounded-full border border-[var(--color-border)] object-cover"
-                />
-              ) : (
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-xl font-semibold text-[var(--color-faint)]">
-                  {(form.name.trim().charAt(0) || '?').toUpperCase()}
-                </div>
-              )}
-              <div className="flex-1">
-                <FloatingField
-                  label="Avatar image URL"
-                  type="url"
-                  hint="Link to an image"
-                  value={form.avatar}
-                  onChange={(e) => set('avatar', e.target.value)}
-                  placeholder="https://example.com/avatar.png"
-                />
-              </div>
-            </div>
+            <ImageUploader
+              label="Avatar image"
+              value={form.avatar}
+              onChange={(v) => set('avatar', v)}
+              maxEdge={800}
+              hint="PNG, JPG, WebP or GIF. Shown in the /details profile card."
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FloatingField label="Name" value={form.name} onChange={(e) => set('name', e.target.value)} maxLength={80} showCount />
               <FloatingField label="Username / handle" value={form.username} onChange={(e) => set('username', e.target.value)} />

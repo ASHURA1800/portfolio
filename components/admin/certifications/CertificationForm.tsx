@@ -5,9 +5,8 @@ import type { Certification } from '@/types';
 import { fadeIn } from '@/components/admin/ui/motion-presets';
 import { Input } from '@/components/admin/ui/Input';
 import { Textarea } from '@/components/admin/ui/Textarea';
+import { ImageUploader } from '@/components/admin/ui/ImageUploader';
 import { Button } from '@/components/admin/ui/Button';
-import { Switch } from '@/components/admin/ui/Switch';
-import { TagInput } from '@/components/admin/ui/TagInput';
 import { Alert } from '@/components/admin/ui/Alert';
 
 export interface CertFormState {
@@ -83,20 +82,12 @@ export function CertificationForm({ open, editing, form, saving, error, onChange
             <Input label="Credential URL" value={form.credential_url} onChange={(e) => onChange('credential_url', e.target.value)} placeholder="https://credly.com/..." />
           </div>
 
-          <Input
-            label="Badge image URL"
-            type="url"
+          <ImageUploader
+            label="Certificate image"
             value={form.image}
-            onChange={(e) => onChange('image', e.target.value)}
-            placeholder="https://example.com/badge.png"
-            hint="Link to a badge image"
+            onChange={(v) => onChange('image', v)}
+            hint="PNG, JPG, WebP or GIF. The image is resized and shown in full on the details page."
           />
-
-          <TagInput label="Skills" values={form.skills} onChange={(v) => onChange('skills', v)} placeholder="Add a skill and press Enter" />
-
-          <div className="flex items-center gap-6">
-            <Switch label="Featured" checked={form.is_featured} onChange={(e) => onChange('is_featured', e.target.checked)} />
-          </div>
 
           <div className="flex gap-3 pt-2">
             <Button type="submit" loading={saving}>{editing ? 'Save changes' : 'Create'}</Button>

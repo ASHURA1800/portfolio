@@ -4,6 +4,7 @@ import { db, certifications } from '@/lib/db';
 import { certificationSchema, paginationSchema } from '@/lib/validation/schemas';
 import { ok, err, created, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { revalidateDetailsPage } from '@/lib/services/revalidate';
 
 // ── GET /api/certifications — public ─────────────────────────────────────────
 export async function GET(req: NextRequest) {
@@ -57,6 +58,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const [data] = await db.insert(certifications).values(parsed.data).returning();
+    revalidateDetailsPage();
     return created(data, 'Certification created');
   } catch (e) {
     console.error('[Certifications] Create failed:', e);

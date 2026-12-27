@@ -2,8 +2,10 @@ import { NextRequest } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db, profile } from '@/lib/db';
 import { profileSchema } from '@/lib/validation/schemas';
+import { parsePartial } from '@/lib/validation/partial';
 import { ok, err, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { revalidateProfilePages } from '@/lib/services/revalidate';
 
 // Profile is a single-row resource: GET returns the sole row (public),
 // PATCH upserts it (admin). No collection / [id] routes.
@@ -31,7 +33,7 @@ export async function PATCH(req: NextRequest) {
     return err('Invalid JSON');
   }
 
-  const parsed = profileSchema.partial().safeParse(body);
+  const parsed = parsePartial(profileSchema, body);
   if (!parsed.success) return validationError(parsed.error);
 
   try {
@@ -43,6 +45,7 @@ export async function PATCH(req: NextRequest) {
         .set({ ...parsed.data, updated_at: new Date() })
         .where(eq(profile.id, existing.id))
         .returning();
+      revalidateProfilePages();
       return ok(data, 'Profile updated');
     }
 
@@ -50,6 +53,7 @@ export async function PATCH(req: NextRequest) {
       .insert(profile)
       .values({ ...parsed.data, singleton: 1 })
       .returning();
+    revalidateProfilePages();
     return ok(data, 'Profile created');
   } catch (e) {
     console.error('[Profile] Update failed:', e);

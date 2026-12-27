@@ -4,6 +4,7 @@ import { db, experience } from '@/lib/db';
 import { experienceSchema, paginationSchema } from '@/lib/validation/schemas';
 import { ok, err, created, validationError } from '@/lib/services/response';
 import { requireAdmin, isAuthError } from '@/lib/auth/session';
+import { revalidateDetailsPage } from '@/lib/services/revalidate';
 
 // ── GET /api/experience — public ─────────────────────────────────────────────
 export async function GET(req: NextRequest) {
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const [data] = await db.insert(experience).values(parsed.data).returning();
+    revalidateDetailsPage();
     return created(data, 'Experience created');
   } catch (e) {
     console.error('[Experience] Create failed:', e);
