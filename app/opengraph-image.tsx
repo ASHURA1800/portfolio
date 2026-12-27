@@ -2,7 +2,6 @@ import { ImageResponse } from 'next/og';
 import { getProfile } from '@/lib/content';
 import { themeTokens } from '@/lib/theme-tokens';
 
-export const runtime = 'edge';
 export const alt = 'Portfolio preview';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';

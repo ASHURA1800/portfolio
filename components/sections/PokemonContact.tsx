@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Mail, Send } from 'lucide-react';
-import type { Profile, Social } from '@/types';
+import type { Social } from '@/types';
 
 interface PokemonContactProps {
-  profile: Profile;
   socials: Social[];
 }
 
@@ -14,7 +13,7 @@ const iconMap: Record<string, React.ComponentType<{ size?: number }>> = {
   email: Mail,
 };
 
-export function PokemonContact({ profile, socials }: PokemonContactProps) {
+export function PokemonContact({ socials }: PokemonContactProps) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
