@@ -24,15 +24,15 @@ export default function TrainerCard({ profile, socials, stats }: TrainerCardProp
           <div className="pdx-photo">
             {profile?.avatar ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={profile.avatar} alt={profile.name || "Sagar Samanta"} />
+              <img src={profile.avatar} alt={profile.name || "ASHURA1800"} />
             ) : (
-              <span>{(profile?.name || "Sagar Samanta").split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}</span>
+              <span>{(profile?.name || "ASHURA1800").split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}</span>
             )}
           </div>
         </div>
       </div>
 
-      <h2 className="side-name">{profile?.name || "Sagar Samanta"}</h2>
+      <h2 className="side-name">{profile?.name || "ASHURA1800"}</h2>
       <p className="side-role">{profile?.title || "Full Stack Developer"}</p>
       <p className="side-tagline">
         {profile?.bio || "Building robust, scalable applications with modern web technologies."}

@@ -1,6 +1,5 @@
 'use client';
 
-import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { Profile, Social, SocialPlatform } from '@/types';
@@ -24,16 +23,7 @@ function extractGithubUsername(profile: Profile): string {
 }
 
 export function Footer({ profile, socials: allSocials }: { profile: Profile; socials: Social[] }) {
-  const brand = profile.name || profile.username || 'Portfolio';
   const note = profile.note;
-  // Deferred to useEffect: a render-time new Date().getFullYear() in a
-  // client component still runs during SSR (a lazy useState initializer
-  // does too — same trap, caught while writing this), so it can
-  // theoretically mismatch across a year rollover (server renders Dec 31,
-  // client hydrates Jan 1). Fixed literal SSR fallback, corrected on
-  // mount — same pattern as CurrentDateTime.tsx's null placeholder.
-  const [year, setYear] = useState(2026);
-  useEffect(() => setYear(new Date().getFullYear()), []);
   const socials = allSocials.filter((s) => FOOTER_PLATFORMS.includes(s.platform));
   const githubUsername = extractGithubUsername(profile);
   const reduceMotion = useReducedMotion();
@@ -66,15 +56,7 @@ export function Footer({ profile, socials: allSocials }: { profile: Profile; soc
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           {/* Identity */}
           <div>
-            <a href="#hero" className="hover-scale-sm inline-block text-sm font-medium text-ink transition-colors duration-200 hover:text-accent-300">
-              {brand}
-              <span className="text-accent-500">.</span>
-            </a>
-            <p className="mt-1 text-xs text-faint">
-              © {year}
-              {profile.name ? ` ${profile.name}` : ''}. All rights reserved.
-            </p>
-            {note && <p className="mt-2 max-w-xs text-xs leading-relaxed text-faint/70">{note}</p>}
+            {note && <p className="max-w-xs text-xs leading-relaxed text-faint/70">{note}</p>}
 
             <div className="mt-4">
               <CoffeeCounter />

@@ -32,7 +32,7 @@ const TYPE_BY_CATEGORY: Record<string, string> = {
 
 export default function DetailsClient({ profile, skills, experience, projects, certifications, roadmap }: DetailsClientProps) {
   const [activeCo, setActiveCo] = useState(0);
-  const displayName = profile.name || "Sagar Samanta";
+  const displayName = profile.name || "ASHURA1800";
   const displayRole = profile.title || "Full Stack Developer · Builder";
   const tagline = profile.bio || "Building products by day, making content by night.";
   const avatar = profile.avatar || "/avatar.png";

@@ -19,7 +19,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "Sagar Samanta · Portfolio",
+  title: "ASHURA1800 · Portfolio",
   description: "Software Engineer · Creator · Building products by day, making content by night.",
   icons: {
     icon: "/favicon.png",
